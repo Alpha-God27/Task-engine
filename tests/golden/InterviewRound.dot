@@ -1,0 +1,11 @@
+digraph "InterviewRound" {
+    rankdir=LR;
+    node [shape=box, style="rounded,filled", fillcolor="#f4f4f5", fontname="Helvetica"];
+    edge [fontname="Helvetica", fontsize=10];
+    "Scheduled" shape=circle fillcolor="#d1fae5";
+    "Completed" shape=doublecircle label="Completed (passed)";
+    "Failed" shape=doublecircle label="Failed (failed)";
+    "Scheduled" -> "Completed" [style=solid label="submit_feedback [interviewer,hiring_manager]"];
+    "Scheduled" -> "Failed" [style=solid label="submit_feedback [interviewer,hiring_manager]"];
+    "Scheduled" -> "Failed" [style=dashed label="P7D / interview_no_show"];
+}

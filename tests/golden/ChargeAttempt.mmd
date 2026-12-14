@@ -1,0 +1,9 @@
+stateDiagram-v2
+    state "Queued" as Queued
+    state "Approved [outcome: approved]" as Approved
+    state "Declined [outcome: declined]" as Declined
+    [*] --> Queued
+    Approved --> [*]
+    Declined --> [*]
+    Queued --> Approved : authorize [payment_service]
+    Queued --> Declined : authorize [payment_service]

@@ -1,0 +1,16 @@
+stateDiagram-v2
+    state "Queued" as Queued
+    state "Processing" as Processing
+    state "AwaitingIssuer" as AwaitingIssuer
+    state "Succeeded [outcome: succeeded]" as Succeeded
+    state "Failed [outcome: failed]" as Failed
+    [*] --> Queued
+    Succeeded --> [*]
+    Failed --> [*]
+    Queued --> Processing : start [payment_service]
+    Processing --> AwaitingIssuer : [child] attempt / evaluate_attempt_result
+    Processing --> Succeeded : [child] attempt / evaluate_attempt_result
+    Processing --> Failed : [child] attempt / evaluate_attempt_result
+    AwaitingIssuer --> AwaitingIssuer : [child] attempt / evaluate_attempt_result
+    AwaitingIssuer --> Succeeded : [child] attempt / evaluate_attempt_result
+    AwaitingIssuer --> Failed : [child] attempt / evaluate_attempt_result

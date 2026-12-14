@@ -1,0 +1,12 @@
+digraph "Requisition" {
+    rankdir=LR;
+    node [shape=box, style="rounded,filled", fillcolor="#f4f4f5", fontname="Helvetica"];
+    edge [fontname="Helvetica", fontsize=10];
+    "Open" shape=circle fillcolor="#d1fae5";
+    "Filled" shape=doublecircle label="Filled (filled)";
+    "Cancelled" shape=doublecircle label="Cancelled (cancelled)";
+    "Open" -> "Filled" [style=dotted label="application / on_application_event"];
+    "Open" -> "Cancelled" [style=dotted label="application / on_application_event"];
+    "Open" -> "Cancelled" [style=solid label="cancel_requisition [hiring_manager,hr_admin]"];
+    "Open" -> "Cancelled" [style=dashed label="P90D / stale_requisition_timeout"];
+}

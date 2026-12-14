@@ -1,0 +1,55 @@
+{
+  "name": "Requisition",
+  "version": 1,
+  "relations": {
+    "application": "Application"
+  },
+  "states": [
+    {
+      "name": "Open",
+      "is_start_state": true,
+      "is_end_state": false,
+      "label": "Job Requisition Open",
+      "stage": "recruiting",
+      "form_id": "form-req-open"
+    },
+    {
+      "name": "Filled",
+      "is_start_state": false,
+      "is_end_state": true,
+      "label": "Position Filled",
+      "outcome": "filled"
+    },
+    {
+      "name": "Cancelled",
+      "is_start_state": false,
+      "is_end_state": true,
+      "label": "Position Cancelled",
+      "outcome": "cancelled"
+    }
+  ],
+  "transitions": [
+    {
+      "from": ["Open"],
+      "targets": ["Filled", "Cancelled"],
+      "udf": "on_application_event",
+      "trigger": "child-event",
+      "relation": "application"
+    },
+    {
+      "from": ["Open"],
+      "targets": ["Cancelled"],
+      "udf": "cancel_requisition_udf",
+      "trigger": "manual",
+      "action": "cancel_requisition",
+      "allowedRoles": ["hiring_manager", "hr_admin"]
+    },
+    {
+      "from": ["Open"],
+      "targets": ["Cancelled"],
+      "udf": "stale_requisition_timeout",
+      "trigger": "timer",
+      "after": "P90D"
+    }
+  ]
+}

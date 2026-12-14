@@ -1,0 +1,12 @@
+stateDiagram-v2
+    state "Draft" as Draft
+    state "UnderReview" as UnderReview
+    state "Approved [outcome: approved]" as Approved
+    state "Rejected [outcome: rejected]" as Rejected
+    [*] --> Draft
+    Approved --> [*]
+    Rejected --> [*]
+    Draft --> UnderReview : submit [author/contributor]
+    UnderReview --> Approved : approve [reviewer/manager]
+    UnderReview --> Rejected : reject [reviewer/manager]
+    UnderReview --> Rejected : [timer] P7D / handle_review_timeout

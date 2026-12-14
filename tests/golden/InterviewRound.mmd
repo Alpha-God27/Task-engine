@@ -1,0 +1,10 @@
+stateDiagram-v2
+    state "Scheduled" as Scheduled
+    state "Completed [outcome: passed]" as Completed
+    state "Failed [outcome: failed]" as Failed
+    [*] --> Scheduled
+    Completed --> [*]
+    Failed --> [*]
+    Scheduled --> Completed : submit_feedback [interviewer/hiring_manager]
+    Scheduled --> Failed : submit_feedback [interviewer/hiring_manager]
+    Scheduled --> Failed : [timer] P7D / interview_no_show

@@ -1,0 +1,77 @@
+{
+  "name": "Application",
+  "version": 1,
+  "relations": {
+    "interview": "InterviewRound"
+  },
+  "states": [
+    {
+      "name": "Screening",
+      "is_start_state": true,
+      "is_end_state": false,
+      "label": "Resume Screening",
+      "stage": "screening",
+      "form_id": "form-app-screen"
+    },
+    {
+      "name": "Interviewing",
+      "is_start_state": false,
+      "is_end_state": false,
+      "label": "Interview Rounds",
+      "stage": "interviewing"
+    },
+    {
+      "name": "Hired",
+      "is_start_state": false,
+      "is_end_state": true,
+      "label": "Candidate Hired",
+      "outcome": "hired"
+    },
+    {
+      "name": "Rejected",
+      "is_start_state": false,
+      "is_end_state": true,
+      "label": "Candidate Rejected",
+      "outcome": "rejected"
+    }
+  ],
+  "transitions": [
+    {
+      "from": ["Screening"],
+      "targets": ["Interviewing"],
+      "udf": "screen_applicant",
+      "trigger": "manual",
+      "action": "pass_screening",
+      "allowedRoles": ["recruiter"]
+    },
+    {
+      "from": ["Screening"],
+      "targets": ["Rejected"],
+      "udf": "reject_applicant",
+      "trigger": "manual",
+      "action": "reject_screening",
+      "allowedRoles": ["recruiter"]
+    },
+    {
+      "from": ["Screening"],
+      "targets": ["Rejected"],
+      "udf": "expire_screening",
+      "trigger": "timer",
+      "after": "P14D"
+    },
+    {
+      "from": ["Interviewing"],
+      "targets": ["Hired", "Rejected"],
+      "udf": "evaluate_interview_results",
+      "trigger": "child-event",
+      "relation": "interview"
+    },
+    {
+      "from": ["Interviewing"],
+      "targets": ["Rejected"],
+      "udf": "expire_interview",
+      "trigger": "timer",
+      "after": "P30D"
+    }
+  ]
+}

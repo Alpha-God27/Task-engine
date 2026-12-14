@@ -1,0 +1,63 @@
+{
+  "name": "PaymentCharge",
+  "version": 1,
+  "relations": {
+    "attempt": "ChargeAttempt"
+  },
+  "states": [
+    {
+      "name": "Queued",
+      "is_start_state": true,
+      "is_end_state": false,
+      "label": "Charge Queued",
+      "stage": "queued"
+    },
+    {
+      "name": "Processing",
+      "is_start_state": false,
+      "is_end_state": false,
+      "label": "Processing at Gateway",
+      "stage": "processing"
+    },
+    {
+      "name": "AwaitingIssuer",
+      "is_start_state": false,
+      "is_end_state": false,
+      "label": "Waiting on Issuer",
+      "stage": "processing"
+    },
+    {
+      "name": "Succeeded",
+      "is_start_state": false,
+      "is_end_state": true,
+      "label": "Charge Succeeded",
+      "stage": "complete",
+      "outcome": "succeeded"
+    },
+    {
+      "name": "Failed",
+      "is_start_state": false,
+      "is_end_state": true,
+      "label": "Charge Failed",
+      "stage": "complete",
+      "outcome": "failed"
+    }
+  ],
+  "transitions": [
+    {
+      "from": ["Queued"],
+      "targets": ["Processing"],
+      "udf": "start_charge",
+      "trigger": "manual",
+      "action": "start",
+      "allowedRoles": ["payment_service"]
+    },
+    {
+      "from": ["Processing", "AwaitingIssuer"],
+      "targets": ["AwaitingIssuer", "Succeeded", "Failed"],
+      "udf": "evaluate_attempt_result",
+      "trigger": "child-event",
+      "relation": "attempt"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "name": "AuditCheck",
+  "version": 1,
+  "relations": {},
+  "states": [
+    {
+      "name": "PendingAudit",
+      "is_start_state": true,
+      "is_end_state": false,
+      "label": "Audit Scheduled",
+      "stage": "inspection"
+    },
+    {
+      "name": "AuditPassed",
+      "is_start_state": false,
+      "is_end_state": true,
+      "label": "Audit Passed",
+      "stage": "complete",
+      "outcome": "passed"
+    },
+    {
+      "name": "AuditFailed",
+      "is_start_state": false,
+      "is_end_state": true,
+      "label": "Audit Failed",
+      "stage": "complete",
+      "outcome": "failed"
+    }
+  ],
+  "transitions": [
+    {
+      "from": ["PendingAudit"],
+      "targets": ["AuditPassed", "AuditFailed"],
+      "udf": "evaluate_audit_result",
+      "trigger": "manual",
+      "action": "complete",
+      "allowedRoles": ["auditor", "compliance_officer"]
+    }
+  ]
+}

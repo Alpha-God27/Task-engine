@@ -1,0 +1,45 @@
+{
+  "name": "InterviewRound",
+  "version": 1,
+  "relations": {},
+  "states": [
+    {
+      "name": "Scheduled",
+      "is_start_state": true,
+      "is_end_state": false,
+      "label": "Interview Scheduled",
+      "stage": "interview"
+    },
+    {
+      "name": "Completed",
+      "is_start_state": false,
+      "is_end_state": true,
+      "label": "Interview Passed",
+      "outcome": "passed"
+    },
+    {
+      "name": "Failed",
+      "is_start_state": false,
+      "is_end_state": true,
+      "label": "Interview Failed",
+      "outcome": "failed"
+    }
+  ],
+  "transitions": [
+    {
+      "from": ["Scheduled"],
+      "targets": ["Completed", "Failed"],
+      "udf": "score_interview",
+      "trigger": "manual",
+      "action": "submit_feedback",
+      "allowedRoles": ["interviewer", "hiring_manager"]
+    },
+    {
+      "from": ["Scheduled"],
+      "targets": ["Failed"],
+      "udf": "interview_no_show",
+      "trigger": "timer",
+      "after": "P7D"
+    }
+  ]
+}

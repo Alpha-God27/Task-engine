@@ -1,0 +1,241 @@
+{
+  "$defs": {
+    "State": {
+      "additionalProperties": false,
+      "description": "DEF-02: State attributes, plus optional enter/exit callbacks.\n\n`on_enter` / `on_exit` name functions registered in the callback registry.\nThey run inside the transition's transaction, so a callback that raises rolls\nthe whole move back (TRN-05) \u2014 the same guarantee a UDF gets.",
+      "properties": {
+        "form_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Form Id"
+        },
+        "is_end_state": {
+          "default": false,
+          "title": "Is End State",
+          "type": "boolean"
+        },
+        "is_start_state": {
+          "default": false,
+          "title": "Is Start State",
+          "type": "boolean"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "name": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "on_enter": {
+          "items": {
+            "type": "string"
+          },
+          "title": "On Enter",
+          "type": "array"
+        },
+        "on_exit": {
+          "items": {
+            "type": "string"
+          },
+          "title": "On Exit",
+          "type": "array"
+        },
+        "outcome": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Outcome"
+        },
+        "stage": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stage"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "State",
+      "type": "object"
+    },
+    "Transition": {
+      "additionalProperties": false,
+      "description": "DEF-03 & DEF-04: Transition attributes, plus before/after callbacks.\n\n`internal=True` is a transition that records the event but does NOT move the\ninstance: no state change, no enter/exit callbacks, one history row. It exists\nfor \"something happened here\" events that should not disturb the state \u2014 an\naudit ping, a retry counter, a note.",
+      "properties": {
+        "action": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Action"
+        },
+        "after": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "After"
+        },
+        "afterCallbacks": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Aftercallbacks",
+          "type": "array"
+        },
+        "allowedRoles": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Allowedroles",
+          "type": "array"
+        },
+        "before": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Before",
+          "type": "array"
+        },
+        "from": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+            "type": "string"
+          },
+          "title": "From",
+          "type": "array"
+        },
+        "internal": {
+          "default": false,
+          "title": "Internal",
+          "type": "boolean"
+        },
+        "relation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Relation"
+        },
+        "targets": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+            "type": "string"
+          },
+          "title": "Targets",
+          "type": "array"
+        },
+        "trigger": {
+          "enum": [
+            "manual",
+            "timer",
+            "child-event"
+          ],
+          "title": "Trigger",
+          "type": "string"
+        },
+        "udf": {
+          "title": "Udf",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "udf",
+        "trigger"
+      ],
+      "title": "Transition",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "DEF-01: Workflow defined as JSON with name, integer version, states, transitions and relations.",
+  "properties": {
+    "name": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]*$",
+      "title": "Name",
+      "type": "string"
+    },
+    "relations": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Relations",
+      "type": "object"
+    },
+    "states": {
+      "items": {
+        "$ref": "#/$defs/State"
+      },
+      "minItems": 1,
+      "title": "States",
+      "type": "array"
+    },
+    "transitions": {
+      "items": {
+        "$ref": "#/$defs/Transition"
+      },
+      "minItems": 1,
+      "title": "Transitions",
+      "type": "array"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "name",
+    "version",
+    "states",
+    "transitions"
+  ],
+  "title": "WorkflowDefinition",
+  "type": "object"
+}

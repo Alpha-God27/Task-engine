@@ -1,0 +1,11 @@
+stateDiagram-v2
+    state "Open" as Open
+    state "Filled [outcome: filled]" as Filled
+    state "Cancelled [outcome: cancelled]" as Cancelled
+    [*] --> Open
+    Filled --> [*]
+    Cancelled --> [*]
+    Open --> Filled : [child] application / on_application_event
+    Open --> Cancelled : [child] application / on_application_event
+    Open --> Cancelled : cancel_requisition [hiring_manager/hr_admin]
+    Open --> Cancelled : [timer] P90D / stale_requisition_timeout

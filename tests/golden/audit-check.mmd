@@ -1,0 +1,9 @@
+stateDiagram-v2
+    state "PendingAudit" as PendingAudit
+    state "AuditPassed [outcome: passed]" as AuditPassed
+    state "AuditFailed [outcome: failed]" as AuditFailed
+    [*] --> PendingAudit
+    AuditPassed --> [*]
+    AuditFailed --> [*]
+    PendingAudit --> AuditPassed : complete [auditor/compliance_officer]
+    PendingAudit --> AuditFailed : complete [auditor/compliance_officer]
