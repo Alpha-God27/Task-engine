@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from workflow_engine.instances import (
+from task_engine.instances import (
     ConcurrencyConflict,
     InMemoryInstanceStore,
     InstanceService,
@@ -20,10 +20,10 @@ from workflow_engine.instances import (
     normalize_roles,
     transition_for,
 )
-from workflow_engine.schema import load_definition
-from workflow_engine.udf.errors import Reject, UdfContractError
-from workflow_engine.udf.registry import UdfRegistry
-from workflow_engine.versioning import DefinitionRef, DefinitionService, InMemoryDefinitionStore
+from task_engine.schema import load_definition
+from task_engine.udf.errors import Reject, UdfContractError
+from task_engine.udf.registry import UdfRegistry
+from task_engine.versioning import DefinitionRef, DefinitionService, InMemoryDefinitionStore
 
 DOC = {
     "name": "Doc",
@@ -460,7 +460,7 @@ class TestTransitionLookup:
         assert transition_for(defn, "Review", "submit") is None     # wrong state
 
     def test_manual_transitions_skips_timer_transitions(self, h):
-        from workflow_engine.instances import manual_transitions
+        from task_engine.instances import manual_transitions
 
         defn = h.instances.definition_for(h.create("Timed"))
         assert manual_transitions(defn) == []

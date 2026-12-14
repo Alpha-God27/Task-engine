@@ -6,8 +6,8 @@ import threading
 
 import pytest
 
-from workflow_engine.db.config import DBConfig
-from workflow_engine.db.pool import CallbackPool, ConnectionPool, PoolClosedError, PoolTimeoutError
+from task_engine.db.config import DBConfig
+from task_engine.db.pool import CallbackPool, ConnectionPool, PoolClosedError, PoolTimeoutError
 
 
 class FakeConnection:
@@ -138,7 +138,7 @@ class TestCallbackPool:
 class TestAdapterConnections:
     @pytest.fixture
     def file_db(self, tmp_path):
-        from workflow_engine.db import create_db_adapter
+        from task_engine.db import create_db_adapter
 
         adapter = create_db_adapter(DBConfig(driver="sqlite", database=str(tmp_path / "p.db")))
         adapter.connect()

@@ -1,7 +1,7 @@
 import pytest
 
-from workflow_engine.instances.contract import InstanceStoreContract
-from workflow_engine.instances.memory import InMemoryInstanceStore
+from task_engine.instances.contract import InstanceStoreContract
+from task_engine.instances.memory import InMemoryInstanceStore
 
 
 class TestInMemoryInstanceStore(InstanceStoreContract):

@@ -12,9 +12,9 @@ import json
 
 import pytest
 
-from workflow_engine import Config, Engine
-from workflow_engine.http import Request, handle, create_app, HttpError, ROUTES
-from workflow_engine.testing import fixed_registry, make_definition
+from task_engine import Config, Engine
+from task_engine.http import Request, handle, create_app, HttpError, ROUTES
+from task_engine.testing import fixed_registry, make_definition
 
 
 @pytest.fixture

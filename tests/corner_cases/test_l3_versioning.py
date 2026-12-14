@@ -11,17 +11,17 @@ from datetime import datetime, timezone
 
 import pytest
 
-from workflow_engine.instances.model import Instance
-from workflow_engine.schema import load_definition
-from workflow_engine.versioning import DefinitionRef, DefinitionService, InMemoryDefinitionStore
-from workflow_engine.versioning.errors import (
+from task_engine.instances.model import Instance
+from task_engine.schema import load_definition
+from task_engine.versioning import DefinitionRef, DefinitionService, InMemoryDefinitionStore
+from task_engine.versioning.errors import (
     DefinitionNotFound,
     DraftAlreadyExists,
     InvalidStatusTransition,
     NoPublishedVersion,
 )
-from workflow_engine.versioning.memory import InMemoryDefinitionStore as MemStore
-from workflow_engine.versioning.model import Status
+from task_engine.versioning.memory import InMemoryDefinitionStore as MemStore
+from task_engine.versioning.model import Status
 
 from tests.corner_cases.harness import FakeClock, build_engine, registry_with
 
@@ -61,10 +61,10 @@ def service(clock=None) -> DefinitionService:
 class Test_3_1_ImmutabilityTrigger:
     def test_published_body_cannot_be_updated_or_deleted(self, db_adapter):
         """VER-02, enforced in the database, not only by the service."""
-        from workflow_engine.db.errors import DatabaseError
+        from task_engine.db.errors import DatabaseError
 
         adapter = db_adapter
-        from workflow_engine.db.migrations import migrate
+        from task_engine.db.migrations import migrate
 
         migrate(adapter)
         adapter.execute(
@@ -81,7 +81,7 @@ class Test_3_1_ImmutabilityTrigger:
 
     def test_a_draft_body_can_still_be_edited(self, db_adapter):
         adapter = db_adapter
-        from workflow_engine.db.migrations import migrate
+        from task_engine.db.migrations import migrate
 
         migrate(adapter)
         adapter.execute(
@@ -361,10 +361,10 @@ class Test_3_14_ForeignKeys:
         report ParentNotFound, which pointed at the wrong table. It now raises
         DefinitionVersionMissing.
         """
-        from workflow_engine.db.migrations import migrate
-        from workflow_engine.instances.errors import DefinitionVersionMissing
-        from workflow_engine.instances.model import HistoryEntry
-        from workflow_engine.instances.postgres import PostgresInstanceStore
+        from task_engine.db.migrations import migrate
+        from task_engine.instances.errors import DefinitionVersionMissing
+        from task_engine.instances.model import HistoryEntry
+        from task_engine.instances.postgres import PostgresInstanceStore
 
         migrate(db_adapter)
         store = PostgresInstanceStore(db_adapter)
@@ -381,8 +381,8 @@ class Test_3_14_ForeignKeys:
         assert "9" in str(exc.value)
 
     def test_a_definition_with_instances_cannot_be_deleted(self, db_adapter):
-        from workflow_engine.db.errors import DatabaseError
-        from workflow_engine.db.migrations import migrate
+        from task_engine.db.errors import DatabaseError
+        from task_engine.db.migrations import migrate
 
         adapter = db_adapter
         migrate(adapter)

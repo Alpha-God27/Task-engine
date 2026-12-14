@@ -15,9 +15,9 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 
-from workflow_engine.engine import Engine
-from workflow_engine.instances.model import thaw
-from workflow_engine.udf import UdfRegistry
+from task_engine.engine import Engine
+from task_engine.instances.model import thaw
+from task_engine.udf import UdfRegistry
 
 T0 = datetime(2026, 1, 1, 9, 0, tzinfo=timezone.utc)
 
@@ -434,7 +434,7 @@ class TestRecursivePropagation:
 class TestPropagationSafetyGuards:
     def test_the_walk_is_bounded_by_max_depth(self):
         """PAR-15: a malformed chain cannot spin forever."""
-        from workflow_engine.instances.parents import MAX_PROPAGATION_DEPTH
+        from task_engine.instances.parents import MAX_PROPAGATION_DEPTH
 
         assert MAX_PROPAGATION_DEPTH == 5
 
@@ -478,7 +478,7 @@ class TestPropagationSafetyGuards:
         """A row whose parent chain loops must not hang the walk."""
         from dataclasses import replace
 
-        from workflow_engine.instances.parents import fire_parent_transitions
+        from task_engine.instances.parents import fire_parent_transitions
 
         reg = _static_registry({"gc_finish": "Done", "gm_close": "Closed"})
         eng = Engine.build(registry=reg)

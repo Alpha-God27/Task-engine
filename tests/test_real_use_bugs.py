@@ -19,13 +19,13 @@ from pathlib import Path
 
 import pytest
 
-from workflow_engine.db import create_db_adapter
-from workflow_engine.db.migrations import migrate
-from workflow_engine.engine import Engine
-from workflow_engine.schema import load_definition
-from workflow_engine.udf import UdfRegistry
-from workflow_engine.versioning import DefinitionRef, DefinitionService, InMemoryDefinitionStore
-from workflow_engine.versioning.model import Status
+from task_engine.db import create_db_adapter
+from task_engine.db.migrations import migrate
+from task_engine.engine import Engine
+from task_engine.schema import load_definition
+from task_engine.udf import UdfRegistry
+from task_engine.versioning import DefinitionRef, DefinitionService, InMemoryDefinitionStore
+from task_engine.versioning.model import Status
 
 EXAMPLES = Path(__file__).parent.parent / "examples"
 
@@ -64,7 +64,7 @@ DOC = {
 @pytest.fixture
 def sqlite_db(tmp_path):
     """A real SQLite file, migrated — the store the demo uses."""
-    path = tmp_path / "workflow_engine.engine.db"
+    path = tmp_path / "task_engine.engine.db"
     adapter = create_db_adapter(f"sqlite:///{path.as_posix()}")
     adapter.connect()
     migrate(adapter)
@@ -92,9 +92,9 @@ class TestSqliteHistoryIds:
         assert "id BIGINT NOT NULL, " not in ddl
 
     def test_a_full_flow_writes_history_rows_on_sqlite(self, sqlite_db, monkeypatch):
-        from workflow_engine.instances.postgres import PostgresInstanceStore
-        from workflow_engine.instances.postgres_timers import PostgresTimerStore
-        from workflow_engine.versioning.postgres import PostgresDefinitionStore
+        from task_engine.instances.postgres import PostgresInstanceStore
+        from task_engine.instances.postgres_timers import PostgresTimerStore
+        from task_engine.versioning.postgres import PostgresDefinitionStore
 
         _, adapter = sqlite_db
         eng = Engine.build(
@@ -120,10 +120,10 @@ class TestSqliteHistoryIds:
 class TestSqliteTimerClaim:
     def test_claim_due_does_not_use_for_update_on_sqlite(self, sqlite_db):
         """`FOR UPDATE SKIP LOCKED` is PostgreSQL-only and is a syntax error here."""
-        from workflow_engine.instances.postgres import PostgresInstanceStore
-        from workflow_engine.instances.postgres_timers import PostgresTimerStore
-        from workflow_engine.instances.timers import Timer
-        from workflow_engine.versioning.postgres import PostgresDefinitionStore
+        from task_engine.instances.postgres import PostgresInstanceStore
+        from task_engine.instances.postgres_timers import PostgresTimerStore
+        from task_engine.instances.timers import Timer
+        from task_engine.versioning.postgres import PostgresDefinitionStore
 
         _, adapter = sqlite_db
         # a stored instance the timer can point at (the FK is enforced)
@@ -149,9 +149,9 @@ class TestSqliteTimerClaim:
         assert claimed[0].status.value == "in_progress"
 
     def test_a_timer_actually_fires_end_to_end_on_sqlite(self, sqlite_db):
-        from workflow_engine.instances.postgres import PostgresInstanceStore
-        from workflow_engine.instances.postgres_timers import PostgresTimerStore
-        from workflow_engine.versioning.postgres import PostgresDefinitionStore
+        from task_engine.instances.postgres import PostgresInstanceStore
+        from task_engine.instances.postgres_timers import PostgresTimerStore
+        from task_engine.versioning.postgres import PostgresDefinitionStore
 
         _, adapter = sqlite_db
 
@@ -187,15 +187,15 @@ class TestSqliteTimerClaim:
 class TestResetOnSqlite:
     def test_reset_works_on_sqlite(self, sqlite_db):
         """`DROP TABLE ... CASCADE` is a PostgreSQL syntax error on SQLite."""
-        from workflow_engine.db.migrations import reset
+        from task_engine.db.migrations import reset
 
         path, adapter = sqlite_db
         result = reset(adapter)
         assert result.to_revision is not None
         # and the schema is usable afterwards
-        from workflow_engine.instances.postgres import PostgresInstanceStore
-        from workflow_engine.instances.postgres_timers import PostgresTimerStore
-        from workflow_engine.versioning.postgres import PostgresDefinitionStore
+        from task_engine.instances.postgres import PostgresInstanceStore
+        from task_engine.instances.postgres_timers import PostgresTimerStore
+        from task_engine.versioning.postgres import PostgresDefinitionStore
 
         eng = Engine.build(
             definitions=PostgresDefinitionStore(adapter),

@@ -20,13 +20,13 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from workflow_engine.engine import Engine
-from workflow_engine.instances import InMemoryInstanceStore, InstanceService, TransitionService
-from workflow_engine.instances.timer_memory import InMemoryTimerStore
-from workflow_engine.instances.timers import Timer, TimerStatus
-from workflow_engine.schema import load_definition
-from workflow_engine.udf import UdfRegistry
-from workflow_engine.versioning import DefinitionRef, DefinitionService, InMemoryDefinitionStore
+from task_engine.engine import Engine
+from task_engine.instances import InMemoryInstanceStore, InstanceService, TransitionService
+from task_engine.instances.timer_memory import InMemoryTimerStore
+from task_engine.instances.timers import Timer, TimerStatus
+from task_engine.schema import load_definition
+from task_engine.udf import UdfRegistry
+from task_engine.versioning import DefinitionRef, DefinitionService, InMemoryDefinitionStore
 
 T0 = datetime(2026, 1, 1, 9, 0, tzinfo=timezone.utc)
 
@@ -136,7 +136,7 @@ class TestInstanceCompletionFlag:
         assert insts.is_terminal(store.get_instance(inst.id)) is True
 
     def test_a_completed_instance_rejects_actions(self, h):
-        from workflow_engine.instances.errors import TerminalInstanceState
+        from task_engine.instances.errors import TerminalInstanceState
 
         store, insts, trs, _, _ = h
         inst = insts.create_instance("Fin").instance
@@ -261,12 +261,12 @@ class TestNoDeletesInApplicationCode:
                     continue
                 if re.search(r"\bDROP\s+TABLE\b", line, re.I):
                     offenders.append(f"{path}:{i}: {line.strip()}")
-        # workflow_engine/db/migrations.reset() is the deliberate exception: it is
+        # task_engine/db/migrations.reset() is the deliberate exception: it is
         # the explicit "start again" operation, never part of normal operation.
         assert all("db/migrations.py" in o for o in offenders), offenders
 
     def test_the_reset_helper_is_the_only_drop(self):
-        source = pathlib.Path("workflow_engine/db/migrations.py").read_text(encoding="utf-8")
+        source = pathlib.Path("task_engine/db/migrations.py").read_text(encoding="utf-8")
         assert "DROP TABLE IF EXISTS" in source
         # and it lives in reset(), not in migrate()
         reset_body = source[source.index("def reset("):]

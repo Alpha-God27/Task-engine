@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from workflow_engine.instances import (
+from task_engine.instances import (
     CtxNotSerializable,
     CtxTooLarge,
     InMemoryInstanceStore,
@@ -22,8 +22,8 @@ from workflow_engine.instances import (
     normalize_ctx,
     thaw,
 )
-from workflow_engine.schema import load_definition
-from workflow_engine.versioning import DefinitionRef, DefinitionService, InMemoryDefinitionStore
+from task_engine.schema import load_definition
+from task_engine.versioning import DefinitionRef, DefinitionService, InMemoryDefinitionStore
 
 # --------------------------------------------------------------------------
 # a real definition resolver: schema + versioning wired together
@@ -210,7 +210,7 @@ class TestTerminalInstance:
         inst = svc.create_instance("Doc").instance
         assert svc.is_terminal(inst) is False
 
-        from workflow_engine.instances import Instance
+        from task_engine.instances import Instance
         terminal = Instance(
             id="t-1", workflow="Doc", workflow_version=1, state="Approved",
             state_entered_at=inst.state_entered_at, created_at=inst.created_at,
@@ -219,7 +219,7 @@ class TestTerminalInstance:
         assert svc.is_terminal(terminal) is True
 
     def test_ins_04_a_terminal_instance_rejects_actions(self, svc):
-        from workflow_engine.instances import Instance
+        from task_engine.instances import Instance
         now = datetime(2026, 1, 1, tzinfo=timezone.utc)
         terminal = Instance(
             id="t-1", workflow="Doc", workflow_version=1, state="Approved",

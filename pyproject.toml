@@ -1,18 +1,24 @@
 [build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
 
 [project]
-name = "workflow-engine"
-version = "0.3.0"
+name = "task-engine-py"
+version = "0.1.0"
+authors = [
+  { name = "task-engine contributors", email="kpremsivamreddy@gmail.com" },
+]
 description = "A workflow engine: validated JSON definitions, UDF-driven transitions, parent/child workflows and durable timers."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 keywords = ["workflow", "state-machine", "udf", "orchestration"]
 classifiers = [
+    "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
     "Typing :: Typed",
 ]
 # The core package is dependency-light and needs no database driver: it can
@@ -40,10 +46,10 @@ dev = [
 ]
 
 [project.scripts]
-workflow-engine = "workflow_engine.cli:main"
+task-engine = "task_engine.cli:main"
 
 [project.urls]
-Documentation = "https://github.com/example/workflow-engine#readme"
+Documentation = "https://github.com/example/task-engine#readme"
 
 [dependency-groups]
 dev = [
@@ -54,31 +60,27 @@ dev = [
     "sqlalchemy>=2.0",
 ]
 
-[tool.hatch.build.targets.wheel]
+[tool.setuptools]
 # ONE package. The six generic top-level names (db, schema, udf, ...) used to be
 # installed into site-packages, which collides with any host application that has
-# a module of the same name. They now live under workflow_engine, along with the
-# migrations, the JSON Schema and grants.sql — hatchling includes everything under
-# the package directory, so package data needs no force-include.
-packages = ["workflow_engine"]
+# a module of the same name. They now live under task_engine.
+include-package-data = true
 
-[tool.hatch.build.targets.wheel.include]
-# Kept explicit so a future exclude cannot silently drop runtime data.
-"workflow_engine/migrations/**" = "workflow_engine/migrations"
+[tool.setuptools.packages.find]
+include = ["task_engine*"]
 
-[tool.hatch.build.targets.sdist]
-# A source distribution is for contributors: keep the example definitions, the
-# tests and the .env template, which a wheel does not need.
-include = [
-    "workflow_engine",
-    "tests",
-    "examples",
-    "docs",
-    "README.md",
-    "pyproject.toml",
-    ".env.example",
-    "CHANGELOG.md",
+[tool.setuptools.package-data]
+# Runtime data the wheel must carry: Alembic revisions, the published JSON
+# Schema, the grant template, alembic.ini and the typing marker.
+task_engine = [
+    "grants.sql",
+    "alembic.ini",
+    "py.typed",
+    "migrations/env.py",
+    "migrations/script.py.mako",
+    "migrations/versions/*.py",
 ]
+"task_engine.schema" = ["*.json"]
 
 [tool.ruff]
 line-length = 100

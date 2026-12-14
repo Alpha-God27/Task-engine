@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import pytest
 
-from workflow_engine import Config, Engine
-from workflow_engine.testing import fixed_registry, make_definition
+from task_engine import Config, Engine
+from task_engine.testing import fixed_registry, make_definition
 
 
 @pytest.fixture
@@ -110,7 +110,7 @@ class TestMermaid:
     def test_highlight_can_be_turned_off(self, engine):
         inst = engine.create_instance("Demo").instance
         engine.fire(inst.id, "go", actor="a", roles={"user"})
-        from workflow_engine.viz import build_graph, to_mermaid
+        from task_engine.viz import build_graph, to_mermaid
 
         defn = engine._definition_for_export("Demo")
         graph = build_graph(defn, instance=engine.get_instance(inst.id),
@@ -163,7 +163,7 @@ class TestInvalidDrafts:
 
     def _unpublished_engine(self):
         """Build a definition straight from the loader, skipping the publish gate."""
-        from workflow_engine.viz import build_graph
+        from task_engine.viz import build_graph
 
         body = make_definition(
             "Broken",
@@ -180,7 +180,7 @@ class TestInvalidDrafts:
                  "trigger": "manual", "action": "stay", "allowedRoles": ["user"]},
             ],
         )
-        from workflow_engine.schema import load_definition
+        from task_engine.schema import load_definition
 
         return build_graph(load_definition(body))
 
@@ -195,7 +195,7 @@ class TestInvalidDrafts:
         assert trap is not None and trap.dead_end
 
     def test_the_marks_appear_in_mermaid(self):
-        from workflow_engine.viz import to_mermaid
+        from task_engine.viz import to_mermaid
 
         out = to_mermaid(self._unpublished_engine())
         # Orphan is both unreachable AND a dead end: it has no way in and no way out
@@ -205,7 +205,7 @@ class TestInvalidDrafts:
         assert "%% Trap: cannot reach an end state" in out
 
     def test_the_marks_appear_in_dot(self):
-        from workflow_engine.viz import to_dot
+        from task_engine.viz import to_dot
 
         out = to_dot(self._unpublished_engine())
         assert 'xlabel="unreachable"' in out
@@ -230,14 +230,14 @@ class TestHierarchy:
         assert '[\\"InterviewRound<br/>' in out
 
     def test_an_unknown_workflow_is_refused(self, engine):
-        from workflow_engine import DefinitionNotFound
+        from task_engine import DefinitionNotFound
 
         with pytest.raises(DefinitionNotFound):
             engine.export_hierarchy("NoSuchWorkflow")
 
     def test_a_relation_cycle_does_not_hang(self):
         """VAL-15 forbids this, but a renderer must not recurse forever."""
-        from workflow_engine.viz import build_hierarchy
+        from task_engine.viz import build_hierarchy
 
         def body(name: str, child: str) -> dict:
             return {
@@ -254,7 +254,7 @@ class TestHierarchy:
 
         class Resolver:
             def __call__(self, name):
-                from workflow_engine.schema import load_definition
+                from task_engine.schema import load_definition
                 return load_definition(bodies[name])
 
         root = build_hierarchy("A", resolve=Resolver())
@@ -263,7 +263,7 @@ class TestHierarchy:
         assert root.children[0].workflow == "B"
 
     def test_it_needs_a_resolver(self):
-        from workflow_engine.viz import build_hierarchy
+        from task_engine.viz import build_hierarchy
 
         with pytest.raises(TypeError, match="resolve"):
             build_hierarchy("A")
@@ -284,7 +284,7 @@ class TestRender:
 
         monkeypatch.setattr(builtins, "__import__", fake_import)
 
-        from workflow_engine.viz import render
+        from task_engine.viz import render
 
         with pytest.raises(RuntimeError, match=r"\[viz\]"):
             render("digraph {}")

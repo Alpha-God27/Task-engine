@@ -9,7 +9,7 @@ import subprocess
 import sys
 import pytest
 
-from workflow_engine.schema import (
+from task_engine.schema import (
     DefinitionError,
     State,
     Transition,
@@ -17,7 +17,7 @@ from workflow_engine.schema import (
     load_definition,
     validate_json_schema,
 )
-from workflow_engine.validation import (
+from task_engine.validation import (
     Issue,
     ValidatorRegistry,
     publish,
@@ -25,18 +25,18 @@ from workflow_engine.validation import (
     validate_bundle,
     validate_definition,
 )
-from workflow_engine.validation.bundle import (
+from task_engine.validation.bundle import (
     check_relation_cycles_and_nesting,
     check_relations_point_to_published_workflows,
 )
-from workflow_engine.validation.dependencies import (
+from task_engine.validation.dependencies import (
     check_manual_transition_roles,
     check_relations_declared,
     check_timer_durations,
     check_trigger_consistency,
     is_valid_positive_iso8601_duration,
 )
-from workflow_engine.validation.issues import (
+from task_engine.validation.issues import (
     ALL_VALIDATION_CODES,
     DEAD_END_STATE,
     DUPLICATE_ACTION_FOR_STATE,
@@ -63,8 +63,8 @@ from workflow_engine.validation.issues import (
     UNKNOWN_UDF,
     UNREACHABLE_STATE,
 )
-from workflow_engine.validation.registry import check_udfs_registered
-from workflow_engine.validation.structure import (
+from task_engine.validation.registry import check_udfs_registered
+from task_engine.validation.structure import (
     check_action_names_unique_per_source_state,
     check_from_states_exist,
     check_has_end_state,
@@ -285,14 +285,14 @@ class TestDefinitionFormat:
             execution_trace.append("schema_validation")
             return real_validate_json_schema(data, schema)
 
-        monkeypatch.setattr("workflow_engine.schema.json_serializer.validate_json_schema", traced_validate_json_schema)
+        monkeypatch.setattr("task_engine.schema.json_serializer.validate_json_schema", traced_validate_json_schema)
 
         # Spy on graph check to track its execution
         def traced_graph_check(defn):
             execution_trace.append("graph_validation")
             return []
 
-        monkeypatch.setattr("workflow_engine.validation.structure.check_has_start_state", traced_graph_check)
+        monkeypatch.setattr("task_engine.validation.structure.check_has_start_state", traced_graph_check)
 
         # 1. Valid file: verifies schema validation runs BEFORE graph validation
         valid_raw = {
@@ -328,9 +328,9 @@ class TestDefinitionFormat:
         defn_api = load_definition(doc_path)
         assert defn_api.name == "DocumentApproval"
 
-        # 2. Load by the shipped CLI (python -m workflow_engine load <path>)
+        # 2. Load by the shipped CLI (python -m task_engine load <path>)
         result = subprocess.run(
-            [sys.executable, "-m", "workflow_engine", "load", str(doc_path)],
+            [sys.executable, "-m", "task_engine", "load", str(doc_path)],
             capture_output=True,
             text=True,
         )
@@ -339,7 +339,7 @@ class TestDefinitionFormat:
 
         # Also test validate subcommand
         val_result = subprocess.run(
-            [sys.executable, "-m", "workflow_engine", "validate", str(doc_path)],
+            [sys.executable, "-m", "task_engine", "validate", str(doc_path)],
             capture_output=True,
             text=True,
         )

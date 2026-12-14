@@ -23,9 +23,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from workflow_engine.engine import Engine
-from workflow_engine.schema import load_definition
-from workflow_engine.udf import UdfRegistry
+from task_engine.engine import Engine
+from task_engine.schema import load_definition
+from task_engine.udf import UdfRegistry
 
 UTC = timezone.utc
 T0 = datetime(2026, 1, 1, 9, 0, tzinfo=UTC)
@@ -347,7 +347,7 @@ class Snapshot:
 
 def snapshot(engine: Engine) -> Snapshot:
     """H6: what is in the store right now, in a comparable form."""
-    from workflow_engine.instances.store import InstanceFilter
+    from task_engine.instances.store import InstanceFilter
 
     counts: dict[str, int] = {}
     hashes: dict[str, str] = {}
@@ -405,7 +405,7 @@ def check_invariants(engine: Engine) -> list[Violation]:
     Returns the violations rather than raising, so a test can assert `== []` and
     print what broke.
     """
-    from workflow_engine.instances.store import InstanceFilter
+    from task_engine.instances.store import InstanceFilter
 
     problems: list[Violation] = []
     instances = list(engine.store.list_instances(InstanceFilter(), limit=None))
@@ -533,7 +533,7 @@ def _pending_timers(engine: Engine, instance_id: str) -> list[Any]:
 
 def _entry_token(instance: Any) -> str:
     """The same token the engine uses, so the invariant cannot drift from it."""
-    from workflow_engine.instances.timer_rules import state_entry_token
+    from task_engine.instances.timer_rules import state_entry_token
 
     return state_entry_token(instance)
 
@@ -617,11 +617,11 @@ def sqlite_file_store(tmp_path: Path) -> tuple[Any, Any, Any]:
     Returns (adapter, instance_store, timer_store). A file, not `:memory:`, so a
     second connection and a restart both see the same data.
     """
-    from workflow_engine.db import create_db_adapter
-    from workflow_engine.db.config import DBConfig
-    from workflow_engine.db.migrations import migrate
-    from workflow_engine.instances.postgres import PostgresInstanceStore
-    from workflow_engine.instances.postgres_timers import PostgresTimerStore
+    from task_engine.db import create_db_adapter
+    from task_engine.db.config import DBConfig
+    from task_engine.db.migrations import migrate
+    from task_engine.instances.postgres import PostgresInstanceStore
+    from task_engine.instances.postgres_timers import PostgresTimerStore
 
     path = tmp_path / "corner_cases.db"
     adapter = create_db_adapter(DBConfig(driver="sqlite", database=str(path)))

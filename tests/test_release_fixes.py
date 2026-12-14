@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from workflow_engine.db.config import DBConfig, is_identifier
-from workflow_engine.db.errors import ConfigError, SchemaVersionError
-from workflow_engine.db.settings import Settings, load_settings
+from task_engine.db.config import DBConfig, is_identifier
+from task_engine.db.errors import ConfigError, SchemaVersionError
+from task_engine.db.settings import Settings, load_settings
 
 
 class TestSqliteUrls:
@@ -62,7 +62,7 @@ class TestIdentifiers:
 
     def test_config_rejects_an_injection_attempt(self):
         with pytest.raises(ValueError):
-            from workflow_engine import Config
+            from task_engine import Config
 
             Config(schema='workflow"; DROP TABLE x;--')
 
@@ -78,7 +78,7 @@ class TestSchemaVersionStatuses:
         ],
     )
     def test_status_is_distinct(self, monkeypatch, applied, expected, status):
-        from workflow_engine.db import migrations
+        from task_engine.db import migrations
 
         monkeypatch.setattr(migrations, "current", lambda adapter: applied)
         monkeypatch.setattr(migrations, "expected_revision", lambda: expected)
@@ -87,14 +87,14 @@ class TestSchemaVersionStatuses:
         assert caught.value.status == status
 
     def test_equal_revisions_pass(self, monkeypatch):
-        from workflow_engine.db import migrations
+        from task_engine.db import migrations
 
         monkeypatch.setattr(migrations, "current", lambda adapter: "0008")
         monkeypatch.setattr(migrations, "expected_revision", lambda: "0008")
         assert migrations.check_schema_version(object()) == "0008"
 
     def test_missing_schema_is_missing(self, monkeypatch):
-        from workflow_engine.db import migrations
+        from task_engine.db import migrations
 
         monkeypatch.setattr(migrations, "current", lambda adapter: None)
         monkeypatch.setattr(migrations, "expected_revision", lambda: "0008")
@@ -109,17 +109,17 @@ class TestDriverSettingRemoved:
 
     def test_workflow_db_driver_is_not_read(self):
         settings = load_settings(
-            environ={"WORKFLOW_DB_DRIVER": "sqlite"}, dotenv=Path("does-not-exist")
+            environ={"TASK_DB_DRIVER": "sqlite"}, dotenv=Path("does-not-exist")
         )
         assert not hasattr(settings, "driver")
 
 
 class TestFromSettingsInMemory:
     def test_migrate_schema_with_memory_sqlite_is_refused(self, monkeypatch):
-        from workflow_engine import Engine
+        from task_engine import Engine
 
         monkeypatch.setattr(
-            "workflow_engine.db.settings.load_settings",
+            "task_engine.db.settings.load_settings",
             lambda: Settings(
                 database_url="sqlite:///:memory:",
                 worker_id="test",
@@ -142,8 +142,8 @@ class TestEnvExampleTracked:
 
 class TestNestedContext:
     def test_a_nested_ctx_reaches_the_udf_and_is_stored(self):
-        from workflow_engine import Engine, UdfRegistry
-        from workflow_engine.testing import make_definition
+        from task_engine import Engine, UdfRegistry
+        from task_engine.testing import make_definition
 
         reg = UdfRegistry()
 
@@ -169,11 +169,11 @@ class TestMigrateDoesNotDisableLogging:
     def test_alembic_keeps_existing_loggers_enabled(self, tmp_path):
         import logging
 
-        from workflow_engine.db import create_db_adapter
-        from workflow_engine.db.config import DBConfig
-        from workflow_engine.db.migrations import migrate
+        from task_engine.db import create_db_adapter
+        from task_engine.db.config import DBConfig
+        from task_engine.db.migrations import migrate
 
-        logger = logging.getLogger("workflow_engine.fire")
+        logger = logging.getLogger("task_engine.fire")
         assert not logger.disabled
         url = f"sqlite:///{(tmp_path / 'logging.db').as_posix()}"
         adapter = create_db_adapter(DBConfig.from_url(url))
@@ -187,9 +187,9 @@ class TestMigrateDoesNotDisableLogging:
 
 class TestDeprecatedAliases:
     def test_old_store_names_alias_the_sql_names_with_a_warning(self):
-        import workflow_engine.instances.postgres as instances_pg
-        import workflow_engine.instances.postgres_timers as timers_pg
-        import workflow_engine.versioning.postgres as versioning_pg
+        import task_engine.instances.postgres as instances_pg
+        import task_engine.instances.postgres_timers as timers_pg
+        import task_engine.versioning.postgres as versioning_pg
 
         with pytest.warns(DeprecationWarning):
             assert instances_pg.PostgresInstanceStore is instances_pg.SqlInstanceStore

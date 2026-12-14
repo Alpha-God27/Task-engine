@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from workflow_engine import Config, Engine, UdfRegistry
-from workflow_engine.testing import FakeClock, fixed_registry, make_definition
+from task_engine import Config, Engine, UdfRegistry
+from task_engine.testing import FakeClock, fixed_registry, make_definition
 
 
 def _timer_definition(name: str = "Timed", udf: str = "timeout") -> dict:
@@ -137,9 +137,9 @@ class TestMemoryMetrics:
 
 class TestSqlMetrics:
     def test_the_same_metrics_on_a_sqlite_file(self, tmp_path):
-        from workflow_engine.db import create_db_adapter
-        from workflow_engine.db.config import DBConfig
-        from workflow_engine.db.migrations import migrate
+        from task_engine.db import create_db_adapter
+        from task_engine.db.config import DBConfig
+        from task_engine.db.migrations import migrate
 
         url = f"sqlite:///{(tmp_path / 'metrics.db').as_posix()}"
         adapter = create_db_adapter(DBConfig.from_url(url))

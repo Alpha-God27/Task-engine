@@ -22,27 +22,27 @@ def test_no_hard_coded_test_count():
 
 
 def test_version_matches_the_package():
-    import workflow_engine
+    import task_engine
 
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert project["project"]["version"] == workflow_engine.__version__
+    assert project["project"]["version"] == task_engine.__version__
 
 
 def test_changelog_mentions_the_current_version():
-    import workflow_engine
+    import task_engine
 
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-    assert workflow_engine.__version__ in text
+    assert task_engine.__version__ in text
 
 
 def test_readme_documents_the_new_operational_surfaces():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for term in (
-        "workflow-engine init",
+        "task-engine init",
         "--schema",
         "mask_fields",
         "engine.metrics()",
-        "workflow_engine.fire",
-        "WORKFLOW_DB_DRIVER",
+        "task_engine.fire",
+        "TASK_DB_DRIVER",
     ):
         assert term in readme, f"README is missing {term!r}"

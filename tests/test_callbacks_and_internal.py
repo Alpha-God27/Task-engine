@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import pytest
 
-from workflow_engine import Config, Engine
-from workflow_engine.udf import UdfRegistry
-from workflow_engine.udf.callbacks import CallbackError, CallbackRegistry
+from task_engine import Config, Engine
+from task_engine.udf import UdfRegistry
+from task_engine.udf.callbacks import CallbackError, CallbackRegistry
 
 
 def _engine(callbacks, *, registry=None, clock=None):
@@ -211,7 +211,7 @@ class TestCallbacksOnTimerMoves:
         """
         from datetime import datetime, timezone
 
-        from workflow_engine.testing import FakeClock
+        from task_engine.testing import FakeClock
 
         seen: list[str] = []
         cbs = CallbackRegistry()
@@ -248,7 +248,7 @@ class TestCallbacksOnTimerMoves:
     def test_a_timer_whose_callback_fails_rolls_the_move_back(self):
         from datetime import datetime, timezone
 
-        from workflow_engine.testing import FakeClock
+        from task_engine.testing import FakeClock
 
         cbs = CallbackRegistry()
 
@@ -347,7 +347,7 @@ class TestInternalTransitions:
     def test_it_does_not_rearm_timers(self):
         from datetime import datetime, timezone
 
-        from workflow_engine.testing import FakeClock
+        from task_engine.testing import FakeClock
 
         clock = FakeClock(datetime(2026, 1, 1, tzinfo=timezone.utc))
         body = {

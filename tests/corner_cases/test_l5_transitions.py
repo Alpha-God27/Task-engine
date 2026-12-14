@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import pytest
 
-from workflow_engine.instances.errors import (
+from task_engine.instances.errors import (
     NotAuthorized,
     TransitionNotAllowed,
     TransitionError,
 )
-from workflow_engine.instances.model import thaw
-from workflow_engine.instances.roles import is_allowed, normalize_roles
-from workflow_engine.udf.errors import TransitionRejected
+from task_engine.instances.model import thaw
+from task_engine.instances.roles import is_allowed, normalize_roles
+from task_engine.udf.errors import TransitionRejected
 
 from tests.corner_cases.harness import (
     FakeClock,

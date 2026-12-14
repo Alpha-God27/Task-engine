@@ -8,10 +8,10 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from workflow_engine.db.time_text import parse_text, utc_text
-from workflow_engine.engine import Engine
-from workflow_engine.udf import UdfRegistry
-from workflow_engine.versioning.errors import PublishBlocked
+from task_engine.db.time_text import parse_text, utc_text
+from task_engine.engine import Engine
+from task_engine.udf import UdfRegistry
+from task_engine.versioning.errors import PublishBlocked
 
 DOC = {
     "name": "Demo",
@@ -101,7 +101,7 @@ class TestDeploy:
     def test_deploy_accepts_a_string_path_to_an_existing_file(self):
         """The README documents `deploy("examples/Doc.json")`; a str used to be
         parsed as JSON text and failed."""
-        from workflow_engine.udf import UdfRegistry
+        from task_engine.udf import UdfRegistry
 
         reg = UdfRegistry()
         targets = {"submit_for_review": "UnderReview",
@@ -156,7 +156,7 @@ class TestDeploy:
 
     def test_deploying_a_different_body_on_a_published_version_still_raises(self):
         """VER-02: the idempotency must not become a licence to mutate."""
-        from workflow_engine.versioning.errors import InvalidStatusTransition
+        from task_engine.versioning.errors import InvalidStatusTransition
 
         eng = Engine.build(registry=registry(), clock=Clock())
         eng.deploy(DOC)
@@ -229,7 +229,7 @@ class TestFromSettings:
 
         # load_settings reads .env as a fallback, so patch it directly
         monkeypatch.setattr(
-            "workflow_engine.db.settings.load_settings",
+            "task_engine.db.settings.load_settings",
             lambda **kw: type(
                 "S", (),
                 {
@@ -241,7 +241,7 @@ class TestFromSettings:
             )(),
         )
         eng = Engine.from_settings(registry=registry())
-        from workflow_engine.instances.memory import InMemoryInstanceStore
+        from task_engine.instances.memory import InMemoryInstanceStore
 
         assert isinstance(eng.store, InMemoryInstanceStore)
 
@@ -271,14 +271,14 @@ class TestNestedTransactions:
 
         The timer store opens its own scope, which must nest rather than fail.
         """
-        from workflow_engine.db import create_db_adapter
-        from workflow_engine.db.migrations import migrate
-        from workflow_engine.instances.postgres import PostgresInstanceStore  # noqa: F401
-        from workflow_engine.instances.service import InstanceService
-        from workflow_engine.instances.timer_memory import InMemoryTimerStore
-        from workflow_engine.instances.transitions import TransitionService
-        from workflow_engine.versioning import DefinitionRef, InMemoryDefinitionStore
-        from workflow_engine.versioning.service import DefinitionService
+        from task_engine.db import create_db_adapter
+        from task_engine.db.migrations import migrate
+        from task_engine.instances.postgres import PostgresInstanceStore  # noqa: F401
+        from task_engine.instances.service import InstanceService
+        from task_engine.instances.timer_memory import InMemoryTimerStore
+        from task_engine.instances.transitions import TransitionService
+        from task_engine.versioning import DefinitionRef, InMemoryDefinitionStore
+        from task_engine.versioning.service import DefinitionService
 
         doc = {
             "name": "Nested", "version": 1,
@@ -296,8 +296,8 @@ class TestNestedTransactions:
         adapter.connect()
         migrate(adapter)
 
-        from workflow_engine.instances.memory import InMemoryInstanceStore
-        from workflow_engine.schema import load_definition
+        from task_engine.instances.memory import InMemoryInstanceStore
+        from task_engine.schema import load_definition
 
         store = InMemoryInstanceStore()
         timers = InMemoryTimerStore()

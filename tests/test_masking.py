@@ -6,9 +6,9 @@ import time
 
 import pytest
 
-from workflow_engine import Engine, UdfRegistry
-from workflow_engine.instances.masking import Masker
-from workflow_engine.testing import fixed_registry, make_definition
+from task_engine import Engine, UdfRegistry
+from task_engine.instances.masking import Masker
+from task_engine.testing import fixed_registry, make_definition
 
 
 class TestMasker:
@@ -128,7 +128,7 @@ class TestEngineMasking:
             engine.close()
 
     def test_transfer_snapshot_is_masked(self):
-        from workflow_engine.instances.children import transfer_child
+        from task_engine.instances.children import transfer_child
 
         reg = fixed_registry(go="Done", mover="Moved")
         engine = Engine.build(registry=reg, mask_fields=("ssn",))

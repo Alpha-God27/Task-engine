@@ -21,7 +21,7 @@ jobs:
         env:
           POSTGRES_USER: workflow
           POSTGRES_PASSWORD: workflow
-          POSTGRES_DB: workflow_engine
+          POSTGRES_DB: task_engine
         ports: ["5432:5432"]
         options: >-
           --health-cmd pg_isready
@@ -30,7 +30,7 @@ jobs:
           --health-retries 5
 
     env:
-      DATABASE_URL: postgresql://workflow:workflow@localhost:5432/workflow_engine
+      DATABASE_URL: postgresql://workflow:workflow@localhost:5432/task_engine
 
     steps:
       - uses: actions/checkout@v4
@@ -45,19 +45,19 @@ jobs:
           uv pip install -e ".[postgres]" pytest ruff
 
       - name: Lint (ruff F401/F841 — T-14)
-        run: uv run ruff check workflow_engine tests
+        run: uv run ruff check task_engine tests
 
       - name: Validate every example definition (T-20)
         run: |
           set -e
           for f in examples/*.json; do
-            uv run workflow-engine validate "$f"
+            uv run task-engine validate "$f"
           done
 
       - name: Schema is up to date
         run: |
-          uv run workflow-engine migrate --dsn "$DATABASE_URL"
-          uv run workflow-engine check --dsn "$DATABASE_URL"
+          uv run task-engine migrate --dsn "$DATABASE_URL"
+          uv run task-engine check --dsn "$DATABASE_URL"
 
       - name: Run the suite
         # The packaging tests build a wheel and a venv, so they are excluded here
@@ -81,7 +81,7 @@ jobs:
         env:
           POSTGRES_USER: workflow
           POSTGRES_PASSWORD: workflow
-          POSTGRES_DB: workflow_engine
+          POSTGRES_DB: task_engine
         ports: ["5432:5432"]
         options: >-
           --health-cmd pg_isready
@@ -90,7 +90,7 @@ jobs:
           --health-retries 5
 
     env:
-      DATABASE_URL: postgresql://workflow:workflow@localhost:5432/workflow_engine
+      DATABASE_URL: postgresql://workflow:workflow@localhost:5432/task_engine
 
     steps:
       - uses: actions/checkout@v4
@@ -105,7 +105,7 @@ jobs:
           uv pip install -e ".[postgres]" pytest
 
       - name: Migrate once
-        run: uv run workflow-engine migrate --dsn "$DATABASE_URL"
+        run: uv run task-engine migrate --dsn "$DATABASE_URL"
 
       - name: Concurrency and timer suites, 50 runs
         run: |

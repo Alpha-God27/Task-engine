@@ -16,10 +16,10 @@ from datetime import datetime, timezone
 
 import pytest
 
-from workflow_engine.db import create_db_adapter
-from workflow_engine.db.errors import ConstraintViolationError, DatabaseError, DriverNotInstalledError
-from workflow_engine.db.migrations import current, latest_revision, migrate, reset
-from workflow_engine.db.settings import load_settings
+from task_engine.db import create_db_adapter
+from task_engine.db.errors import ConstraintViolationError, DatabaseError, DriverNotInstalledError
+from task_engine.db.migrations import current, latest_revision, migrate, reset
+from task_engine.db.settings import load_settings
 
 T0 = datetime(2026, 1, 1, 9, 0, tzinfo=timezone.utc)
 
@@ -98,13 +98,13 @@ class TestRunScopingPostgres:
     """SEC-06 against a real server: two runs must not blend in the database."""
 
     def _store(self, pg):
-        from workflow_engine.instances.postgres import PostgresInstanceStore
+        from task_engine.instances.postgres import PostgresInstanceStore
         return PostgresInstanceStore(pg)
 
     def _insert(self, store, instance_id, run_id, minute=0):
         from datetime import timedelta
 
-        from workflow_engine.instances.model import HistoryEntry, Instance
+        from task_engine.instances.model import HistoryEntry, Instance
 
         at = T0 + timedelta(minutes=minute)
         inst = Instance(
@@ -119,7 +119,7 @@ class TestRunScopingPostgres:
         return inst
 
     def test_run_id_round_trips_and_filters(self, pg):
-        from workflow_engine.instances.store import InstanceFilter
+        from task_engine.instances.store import InstanceFilter
 
         _seed_definition(pg)
         store = self._store(pg)
@@ -150,7 +150,7 @@ class TestRunScopingPostgres:
         assert len(store.list_history()) == 3
 
     def test_a_state_change_does_not_move_the_run(self, pg):
-        from workflow_engine.instances.store import InstanceFilter
+        from task_engine.instances.store import InstanceFilter
 
         _seed_definition(pg)
         store = self._store(pg)
@@ -163,7 +163,7 @@ class TestRunScopingPostgres:
         assert [i.id for i in store.list_instances(InstanceFilter(run_id="run-m"))] == ["m-1"]
 
     def test_a_failed_attempt_carries_the_run(self, pg):
-        from workflow_engine.instances.store import FailedAttempt
+        from task_engine.instances.store import FailedAttempt
 
         _seed_definition(pg)
         _seed_instance(pg)
@@ -211,7 +211,7 @@ class TestSchema:
 
     def test_per_06_downgrade_removes_every_table(self, pg):
         """PER-06: migrations are reversible, not one-way DDL."""
-        from workflow_engine.db.migrations import downgrade
+        from task_engine.db.migrations import downgrade
 
         downgrade(pg)
         rows = pg.fetch_all(
@@ -287,9 +287,9 @@ class TestImmutabilityTrigger:
 # --------------------------------------------------------------------------
 class TestPostgresDefinitionStore:
     def test_it_round_trips_and_enforces_the_lifecycle(self, pg):
-        from workflow_engine.versioning.errors import DefinitionImmutable, DraftAlreadyExists
-        from workflow_engine.versioning.model import DefinitionRef, Status, thaw
-        from workflow_engine.versioning.postgres import PostgresDefinitionStore
+        from task_engine.versioning.errors import DefinitionImmutable, DraftAlreadyExists
+        from task_engine.versioning.model import DefinitionRef, Status, thaw
+        from task_engine.versioning.postgres import PostgresDefinitionStore
 
         store = PostgresDefinitionStore(pg)
         stored = store.insert_draft("Doc", 1, BODY, at=T0)
@@ -309,8 +309,8 @@ class TestPostgresDefinitionStore:
             store.update_draft(DefinitionRef("Doc", 1), BODY, at=T0)
 
     def test_listing_reports_versions_in_order(self, pg):
-        from workflow_engine.versioning.model import DefinitionRef, Status
-        from workflow_engine.versioning.postgres import PostgresDefinitionStore
+        from task_engine.versioning.model import DefinitionRef, Status
+        from task_engine.versioning.postgres import PostgresDefinitionStore
 
         store = PostgresDefinitionStore(pg)
         store.insert_draft("Doc", 1, BODY, at=T0)
@@ -326,8 +326,8 @@ class TestPostgresDefinitionStore:
 
     def test_per_02_every_draft_write_is_a_revision(self, pg):
         """Draft edits leave a trace: each save is its own revision row."""
-        from workflow_engine.versioning.model import DefinitionRef, thaw
-        from workflow_engine.versioning.postgres import PostgresDefinitionStore
+        from task_engine.versioning.model import DefinitionRef, thaw
+        from task_engine.versioning.postgres import PostgresDefinitionStore
 
         store = PostgresDefinitionStore(pg)
         ref = DefinitionRef("Doc", 1)
@@ -343,9 +343,9 @@ class TestPostgresDefinitionStore:
 # --------------------------------------------------------------------------
 class TestPostgresInstanceStore:
     def test_per_02_create_read_and_rollback(self, pg):
-        from workflow_engine.instances.model import HistoryEntry, Instance
-        from workflow_engine.instances.postgres import PostgresInstanceStore
-        from workflow_engine.instances.store import InstanceFilter
+        from task_engine.instances.model import HistoryEntry, Instance
+        from task_engine.instances.postgres import PostgresInstanceStore
+        from task_engine.instances.store import InstanceFilter
 
         _seed_definition(pg)
         store = PostgresInstanceStore(pg)
@@ -372,8 +372,8 @@ class TestPostgresInstanceStore:
         assert store.get_instance("i-1").state == "B"
 
     def test_trn_04_idempotency_lookup(self, pg):
-        from workflow_engine.instances.model import HistoryEntry, Instance
-        from workflow_engine.instances.postgres import PostgresInstanceStore
+        from task_engine.instances.model import HistoryEntry, Instance
+        from task_engine.instances.postgres import PostgresInstanceStore
 
         _seed_definition(pg)
         store = PostgresInstanceStore(pg)
@@ -395,8 +395,8 @@ class TestPostgresInstanceStore:
 
     def test_per_02_inputs_round_trip(self, pg):
         """PER-02: the caller's inputs are stored and read back as JSON."""
-        from workflow_engine.instances.model import HistoryEntry, Instance
-        from workflow_engine.instances.postgres import PostgresInstanceStore
+        from task_engine.instances.model import HistoryEntry, Instance
+        from task_engine.instances.postgres import PostgresInstanceStore
 
         _seed_definition(pg)
         store = PostgresInstanceStore(pg)
@@ -418,8 +418,8 @@ class TestPostgresInstanceStore:
         """PER-07: the trigger permits exactly a redaction, on a real database."""
         from datetime import timedelta
 
-        from workflow_engine.instances.model import HistoryEntry, Instance
-        from workflow_engine.instances.postgres import PostgresInstanceStore
+        from task_engine.instances.model import HistoryEntry, Instance
+        from task_engine.instances.postgres import PostgresInstanceStore
 
         _seed_definition(pg)
         store = PostgresInstanceStore(pg)
@@ -443,8 +443,8 @@ class TestPostgresInstanceStore:
 
     def test_per_02_the_trigger_still_blocks_a_non_redaction_update(self, pg):
         """The 0003 trigger allows a redaction and NOTHING else."""
-        from workflow_engine.instances.model import HistoryEntry, Instance
-        from workflow_engine.instances.postgres import PostgresInstanceStore
+        from task_engine.instances.model import HistoryEntry, Instance
+        from task_engine.instances.postgres import PostgresInstanceStore
 
         _seed_definition(pg)
         store = PostgresInstanceStore(pg)
@@ -474,8 +474,8 @@ class TestPostgresInstanceStore:
 # --------------------------------------------------------------------------
 class TestPostgresTimerStore:
     def test_tim_06_skip_locked_never_double_claims(self, pg):
-        from workflow_engine.instances.postgres_timers import PostgresTimerStore
-        from workflow_engine.instances.timers import Timer
+        from task_engine.instances.postgres_timers import PostgresTimerStore
+        from task_engine.instances.timers import Timer
 
         _seed_definition(pg)
         _seed_instance(pg)
@@ -490,8 +490,8 @@ class TestPostgresTimerStore:
         assert first[0].claimed_by == "w1"
 
     def test_tim_09_failed_timers_are_reported(self, pg):
-        from workflow_engine.instances.postgres_timers import PostgresTimerStore
-        from workflow_engine.instances.timers import Timer
+        from task_engine.instances.postgres_timers import PostgresTimerStore
+        from task_engine.instances.timers import Timer
 
         _seed_definition(pg)
         _seed_instance(pg)
@@ -511,8 +511,8 @@ class TestPostgresTimerStore:
         refused."""
         from datetime import timedelta
 
-        from workflow_engine.instances.postgres_timers import PostgresTimerStore
-        from workflow_engine.instances.timers import Timer
+        from task_engine.instances.postgres_timers import PostgresTimerStore
+        from task_engine.instances.timers import Timer
 
         _seed_definition(pg)
         _seed_instance(pg)
@@ -533,8 +533,8 @@ class TestPostgresTimerStore:
         of the SAME (visit, udf) cancels the earlier row instead of adding one."""
         from datetime import timedelta
 
-        from workflow_engine.instances.postgres_timers import PostgresTimerStore
-        from workflow_engine.instances.timers import Timer
+        from task_engine.instances.postgres_timers import PostgresTimerStore
+        from task_engine.instances.timers import Timer
 
         _seed_definition(pg)
         _seed_instance(pg)
@@ -556,8 +556,8 @@ class TestPostgresTimerStore:
         pending (it will be found stale and never fire)."""
         from datetime import timedelta
 
-        from workflow_engine.instances.postgres_timers import PostgresTimerStore
-        from workflow_engine.instances.timers import Timer
+        from task_engine.instances.postgres_timers import PostgresTimerStore
+        from task_engine.instances.timers import Timer
 
         _seed_definition(pg)
         _seed_instance(pg)
@@ -589,7 +589,7 @@ class TestEntrySeqPostgres:
         not be computed in Python from a value read earlier."""
         from datetime import timedelta
 
-        from workflow_engine.instances.postgres import PostgresInstanceStore
+        from task_engine.instances.postgres import PostgresInstanceStore
 
         _seed_definition(pg)
         _seed_instance(pg)
@@ -606,8 +606,8 @@ class TestEntrySeqPostgres:
 
     def test_the_token_differs_for_two_visits_in_one_microsecond(self, pg):
         """The exact case the fix targets: same timestamp, different sequence."""
-        from workflow_engine.instances.postgres import PostgresInstanceStore
-        from workflow_engine.instances.timer_rules import state_entry_token
+        from task_engine.instances.postgres import PostgresInstanceStore
+        from task_engine.instances.timer_rules import state_entry_token
 
         _seed_definition(pg)
         _seed_instance(pg)
@@ -664,8 +664,8 @@ class TestConnectionModelPostgres:
         only because autocommit was flipped back at the right moment — one
         refactor away from silently losing the audit trail.
         """
-        from workflow_engine.instances.postgres import PostgresInstanceStore
-        from workflow_engine.instances.store import FailedAttempt
+        from task_engine.instances.postgres import PostgresInstanceStore
+        from task_engine.instances.store import FailedAttempt
 
         _seed_definition(pg)
         _seed_instance(pg)
@@ -697,7 +697,7 @@ class TestConnectionModelPostgres:
     def test_a_read_inside_a_scope_sees_uncommitted_writes(self, pg):
         """A read must join the open scope, not take a second connection: a second
         connection could not see the uncommitted row (and could deadlock)."""
-        from workflow_engine.instances.postgres import PostgresInstanceStore
+        from task_engine.instances.postgres import PostgresInstanceStore
 
         _seed_definition(pg)
         _seed_instance(pg)

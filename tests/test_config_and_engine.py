@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from workflow_engine import Config, Engine, SchemaVersionError
-from workflow_engine.testing import fixed_registry, make_definition
+from task_engine import Config, Engine, SchemaVersionError
+from task_engine.testing import fixed_registry, make_definition
 
 
 class TestConfigResolvesTheDSN:
@@ -13,21 +13,21 @@ class TestConfigResolvesTheDSN:
         assert Config(dsn="postgresql://h/db").resolved_dsn == "postgresql://h/db"
 
     def test_workflow_database_url_is_preferred_over_database_url(self):
-        from workflow_engine.config import resolve_dsn
+        from task_engine.config import resolve_dsn
 
         env = {
-            "WORKFLOW_DATABASE_URL": "postgresql://wf/db",
+            "TASK_DATABASE_URL": "postgresql://wf/db",
             "DATABASE_URL": "postgresql://other/db",
         }
         assert resolve_dsn(None, env) == "postgresql://wf/db"
 
     def test_database_url_is_the_fallback(self):
-        from workflow_engine.config import resolve_dsn
+        from task_engine.config import resolve_dsn
 
         assert resolve_dsn(None, {"DATABASE_URL": "postgresql://x/db"}) == "postgresql://x/db"
 
     def test_no_dsn_means_in_memory(self):
-        from workflow_engine.config import resolve_dsn
+        from task_engine.config import resolve_dsn
 
         assert resolve_dsn(None, {}) is None
         assert Config().has_database in (True, False)   # depends on the real env
@@ -91,13 +91,13 @@ class TestEngineFromConfig:
 class TestEngineAgainstASchema:
     def test_engine_refuses_an_unmigrated_database(self, tmp_path):
         """The startup check must refuse, with an actionable message."""
-        from workflow_engine.config import resolve_dsn
+        from task_engine.config import resolve_dsn
 
         if not resolve_dsn() or not resolve_dsn().startswith("postgresql"):
             pytest.skip("needs PostgreSQL")
 
-        from workflow_engine.db import create_db_adapter
-        from workflow_engine.db.config import DBConfig
+        from task_engine.db import create_db_adapter
+        from task_engine.db.config import DBConfig
 
         adapter = create_db_adapter(DBConfig.from_url(resolve_dsn()))
         adapter.connect()
@@ -108,7 +108,7 @@ class TestEngineAgainstASchema:
             adapter.disconnect()
 
         try:
-            with pytest.raises(SchemaVersionError, match="workflow-engine migrate"):
+            with pytest.raises(SchemaVersionError, match="task-engine migrate"):
                 Engine(Config(dsn=resolve_dsn(), schema="wf_unmigrated",
                               registry=fixed_registry(go="Done")))
         finally:
@@ -118,13 +118,13 @@ class TestEngineAgainstASchema:
             adapter.disconnect()
 
     def test_check_schema_false_skips_the_check(self, tmp_path):
-        from workflow_engine.config import resolve_dsn
+        from task_engine.config import resolve_dsn
 
         if not resolve_dsn() or not resolve_dsn().startswith("postgresql"):
             pytest.skip("needs PostgreSQL")
 
-        from workflow_engine.db import create_db_adapter
-        from workflow_engine.db.config import DBConfig
+        from task_engine.db import create_db_adapter
+        from task_engine.db.config import DBConfig
 
         adapter = create_db_adapter(DBConfig.from_url(resolve_dsn()))
         adapter.connect()

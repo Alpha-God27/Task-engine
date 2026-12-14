@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from workflow_engine import Config, Engine
-from workflow_engine.testing import fixed_registry, make_definition
+from task_engine import Config, Engine
+from task_engine.testing import fixed_registry, make_definition
 
 
 @pytest.fixture
@@ -29,7 +29,7 @@ class TestFindStuckOnTheEngine:
     def test_an_idle_instance_past_the_threshold_is_stuck(self, engine):
         from datetime import timedelta
 
-        from workflow_engine.testing import FakeClock
+        from task_engine.testing import FakeClock
 
         clock = FakeClock()
         eng = Engine(Config(registry=fixed_registry(go="Done"), clock=clock))
@@ -48,36 +48,36 @@ class TestFindStuckOnTheEngine:
 class TestModuleLevelApi02:
     def test_validate_definition_is_pure_and_needs_no_engine(self):
         """The one API-02 function that must work with nothing configured."""
-        from workflow_engine import validate_definition
+        from task_engine import validate_definition
 
         issues = validate_definition(make_definition("Pure"))
         assert issues == []
 
     def test_validate_definition_reports_a_bad_body(self):
-        from workflow_engine import validate_definition
+        from task_engine import validate_definition
 
         body = make_definition("Bad", states=[{"name": "Only", "is_start_state": True}])
         codes = [i.code for i in validate_definition(body)]
         assert "NO_END_STATE" in codes
 
     def test_validate_definition_rejects_a_non_mapping(self):
-        from workflow_engine import validate_definition
+        from task_engine import validate_definition
 
         with pytest.raises(Exception):
             validate_definition("{not json")
 
     def test_module_level_save_and_publish_use_the_default_engine(self):
         """API-02's module-level functions delegate to a process-wide engine."""
-        from workflow_engine import set_default_engine
+        from task_engine import set_default_engine
 
         eng = Engine(Config(registry=fixed_registry(go="Done")))
         set_default_engine(eng)
         try:
-            import workflow_engine
+            import task_engine
 
-            workflow_engine.save_draft(make_definition("ModuleLevel"))
-            workflow_engine.publish(
-                workflow_engine.versioning.model.DefinitionRef("ModuleLevel", 1)
+            task_engine.save_draft(make_definition("ModuleLevel"))
+            task_engine.publish(
+                task_engine.versioning.model.DefinitionRef("ModuleLevel", 1)
             )
             assert eng.latest_published("ModuleLevel") is not None
         finally:
@@ -85,7 +85,7 @@ class TestModuleLevelApi02:
             eng.close()
 
     def test_module_level_export_functions_exist(self):
-        from workflow_engine import export_graph, export_hierarchy
+        from task_engine import export_graph, export_hierarchy
 
         assert callable(export_graph)
         assert callable(export_hierarchy)

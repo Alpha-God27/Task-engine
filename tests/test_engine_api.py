@@ -6,8 +6,8 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from workflow_engine.db.settings import load_settings
-from workflow_engine.instances import (
+from task_engine.db.settings import load_settings
+from task_engine.instances import (
     InMemoryInstanceStore,
     InMemoryTimerStore,
     InstanceService,
@@ -15,12 +15,12 @@ from workflow_engine.instances import (
     ParentNotActive,
     TransitionService,
 )
-from workflow_engine.instances.live import LiveInstances
-from workflow_engine.schema import load_definition
-from workflow_engine.udf.errors import MissingUdfError
-from workflow_engine.udf.registry import UdfRegistry
-from workflow_engine.udf.usage import udf_usage_report, verify_live_udfs
-from workflow_engine.versioning import DefinitionRef, DefinitionService, InMemoryDefinitionStore
+from task_engine.instances.live import LiveInstances
+from task_engine.schema import load_definition
+from task_engine.udf.errors import MissingUdfError
+from task_engine.udf.registry import UdfRegistry
+from task_engine.udf.usage import udf_usage_report, verify_live_udfs
+from task_engine.versioning import DefinitionRef, DefinitionService, InMemoryDefinitionStore
 
 T0 = datetime(2026, 1, 1, 9, 0, tzinfo=timezone.utc)
 
@@ -213,7 +213,7 @@ class TestUdf0809LiveAdapter:
 # --------------------------------------------------------------------------
 class TestApi02ModuleSurface:
     def test_the_spec_names_exist_on_the_engine(self):
-        from workflow_engine.engine import Engine
+        from task_engine.engine import Engine
 
         for name in (
             "save_draft", "publish", "retire",
@@ -224,7 +224,7 @@ class TestApi02ModuleSurface:
             assert hasattr(Engine, name), f"Engine is missing {name}"
 
     def test_tim_13_module_level_scheduler_functions_exist(self):
-        from workflow_engine import engine
+        from task_engine import engine
 
         assert callable(engine.run_scheduler_once)
         assert callable(engine.run_scheduler_forever)
@@ -233,7 +233,7 @@ class TestApi02ModuleSurface:
         assert callable(engine.find_stuck)
 
     def test_the_engine_runs_a_workflow_end_to_end(self):
-        from workflow_engine.engine import Engine
+        from task_engine.engine import Engine
 
         reg = UdfRegistry()
 
@@ -259,7 +259,7 @@ class TestApi02ModuleSurface:
         assert len(eng.get_history(created.instance.id)) == 2
 
     def test_find_stuck_reports_idle_non_terminal_instances(self):
-        from workflow_engine.engine import Engine
+        from task_engine.engine import Engine
 
         reg = UdfRegistry()
 
@@ -275,7 +275,7 @@ class TestApi02ModuleSurface:
         eng.deploy(CHILD, PARENT)
         created = eng.create_instance("Parent")
 
-        from workflow_engine.engine import find_stuck
+        from task_engine.engine import find_stuck
 
         found = find_stuck(older_than=timedelta(seconds=0), engine=eng)
         assert [s.instance.id for s in found] == [created.instance.id]
@@ -293,8 +293,8 @@ class TestSettingsFromEnv:
         env = tmp_path / ".env"
         env.write_text(
             "DATABASE_URL=postgresql://u:p@db:5433/engine\n"
-            "WORKFLOW_WORKER_ID=w-7\n"
-            "WORKFLOW_TIMER_MAX_ATTEMPTS=5\n",
+            "TASK_WORKER_ID=w-7\n"
+            "TASK_TIMER_MAX_ATTEMPTS=5\n",
             encoding="utf-8",
         )
         settings = load_settings(dotenv=env, environ={})
@@ -307,9 +307,9 @@ class TestSettingsFromEnv:
 
     def test_existing_environment_wins_over_the_file(self, tmp_path, monkeypatch):
         env = tmp_path / ".env"
-        env.write_text("WORKFLOW_WORKER_ID=from-file\n", encoding="utf-8")
+        env.write_text("TASK_WORKER_ID=from-file\n", encoding="utf-8")
         assert load_settings(
-            dotenv=env, environ={"WORKFLOW_WORKER_ID": "from-env"}
+            dotenv=env, environ={"TASK_WORKER_ID": "from-env"}
         ).worker_id == "from-env"
 
 
@@ -318,7 +318,7 @@ class TestMigrations:
     """PER-06: Alembic owns the DDL, so there is no .sql file to drift."""
 
     def test_the_head_revision_is_on_disk(self):
-        from workflow_engine.db.migrations import latest_revision, migrations_dir
+        from task_engine.db.migrations import latest_revision, migrations_dir
 
         head = latest_revision()
         assert head is not None
@@ -333,7 +333,7 @@ class TestMigrations:
         """
         from pathlib import Path
 
-        from workflow_engine.db.migrations import migrations_dir
+        from task_engine.db.migrations import migrations_dir
 
         package_root = Path(str(migrations_dir())).parent
         stray = [
@@ -350,9 +350,9 @@ class TestMigrations:
         downgrades once and never re-upgrades, so the round trip was not checked
         anywhere. It is now checked here.
         """
-        from workflow_engine.db import create_db_adapter
-        from workflow_engine.db.config import DBConfig
-        from workflow_engine.db.migrations import current, downgrade, latest_revision, migrate
+        from task_engine.db import create_db_adapter
+        from task_engine.db.config import DBConfig
+        from task_engine.db.migrations import current, downgrade, latest_revision, migrate
 
         url = f"sqlite:///{(tmp_path / 'roundtrip.db').as_posix()}"
         adapter = create_db_adapter(DBConfig.from_url(url))

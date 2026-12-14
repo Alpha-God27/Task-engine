@@ -17,11 +17,11 @@ from pathlib import Path
 
 import pytest
 
-from workflow_engine.engine import Engine
-from workflow_engine.instances.errors import InvalidInstance
-from workflow_engine.instances.model import HistoryEntry, Instance
-from workflow_engine.instances.store import InstanceFilter
-from workflow_engine.udf import UdfRegistry
+from task_engine.engine import Engine
+from task_engine.instances.errors import InvalidInstance
+from task_engine.instances.model import HistoryEntry, Instance
+from task_engine.instances.store import InstanceFilter
+from task_engine.udf import UdfRegistry
 
 EXAMPLES = Path(__file__).parent.parent / "examples"
 
@@ -51,7 +51,7 @@ def _registry() -> UdfRegistry:
     @reg.register("screen")
     def screen(ctx, engine):
         if ctx.get("score", 0) < 50:
-            from workflow_engine.udf.errors import Reject
+            from task_engine.udf.errors import Reject
             raise Reject("score too low")
         return "Interviewing"
 
@@ -211,7 +211,7 @@ class TestChildInheritsTheRun:
 # --------------------------------------------------------------------------
 class TestFailuresAreAttributable:
     def test_a_failed_attempt_carries_the_run(self, eng):
-        from workflow_engine.udf.errors import TransitionRejected
+        from task_engine.udf.errors import TransitionRejected
 
         eng.create_instance("RunDoc", run_id="fail-run").instance
         # a UDF that refuses: submit with no title is not this doc's UDF, so use
@@ -251,7 +251,7 @@ class TestContractAdditions:
     """The store port gained run scoping; prove the in-memory adapter honours it."""
 
     def test_filter_and_list_history_by_run(self):
-        from workflow_engine.instances.memory import InMemoryInstanceStore
+        from task_engine.instances.memory import InMemoryInstanceStore
 
         store = InMemoryInstanceStore()
 

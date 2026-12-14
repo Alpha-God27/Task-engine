@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 import pytest
 
-from workflow_engine.db import (
+from task_engine.db import (
     ConstraintViolationError,
     DBConfig,
     DriverNotInstalledError,
@@ -184,13 +184,13 @@ class TestSqliteDatabaseAdapter:
 # ---------------------------------------------------------------------------
 class TestPostgresDatabaseAdapter:
     def test_driver_missing_raises_error(self):
-        with patch("workflow_engine.db.postgres._PSYCOPG_VERSION", 0):
+        with patch("task_engine.db.postgres._PSYCOPG_VERSION", 0):
             adapter = PostgresDatabaseAdapter(DBConfig(driver="postgres", database="test"))
             with pytest.raises(DriverNotInstalledError, match="PostgreSQL driver is not installed"):
                 adapter.connect()
 
     def test_named_param_formatting(self):
-        from workflow_engine.db.postgres import _format_sql_and_params
+        from task_engine.db.postgres import _format_sql_and_params
         sql = "SELECT * FROM t WHERE id = :id AND status = :status;"
         params = {"id": 123, "status": "active"}
         fmt_sql, fmt_params = _format_sql_and_params(sql, params)

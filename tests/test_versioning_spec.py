@@ -11,7 +11,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from workflow_engine.versioning import (
+from task_engine.versioning import (
     DefinitionImmutable,
     DefinitionNotFound,
     DefinitionNotPublished,

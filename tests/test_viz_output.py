@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from workflow_engine import Config, Engine
-from workflow_engine.testing import fixed_registry, make_definition
-from workflow_engine.viz import (
+from task_engine import Config, Engine
+from task_engine.testing import fixed_registry, make_definition
+from task_engine.viz import (
     build_graph,
     graphviz_available,
     write_graph,
@@ -67,7 +67,7 @@ class TestWriteGraph:
         Shape carries the depth in both renderers (ellipse / hexagon / box), so
         the two outputs describe the same tree rather than drifting apart.
         """
-        from workflow_engine.viz import HierarchyNode
+        from task_engine.viz import HierarchyNode
 
         root = HierarchyNode(workflow="Parent", version=1)
         root.children.append(HierarchyNode(workflow="Kid", version=1,
@@ -204,8 +204,8 @@ class TestCommittedDiagrams:
 
     def test_the_committed_mermaid_matches_the_current_renderer(self):
         """Generated docs must not drift from the code that generates them."""
-        from workflow_engine.schema import load_definition
-        from workflow_engine.viz import to_mermaid
+        from task_engine.schema import load_definition
+        from task_engine.viz import to_mermaid
 
         root = Path(__file__).resolve().parent.parent
         docs = root / "docs" / "diagrams"
@@ -226,6 +226,6 @@ class TestCommittedDiagrams:
 
 def make_definition_graph():
     """A tiny loaded definition, for tests that do not need an engine."""
-    from workflow_engine.schema import load_definition
+    from task_engine.schema import load_definition
 
     return load_definition(make_definition("Demo"))

@@ -6,7 +6,7 @@ import subprocess
 import sys
 from types import SimpleNamespace
 
-from workflow_engine.init_wizard import run_init
+from task_engine.init_wizard import run_init
 
 
 def _args(**overrides):
@@ -45,7 +45,7 @@ class TestNonInteractive:
 class TestInteractive:
     def test_scripted_answers_write_env(self, tmp_path, monkeypatch):
         monkeypatch.chdir(tmp_path)
-        monkeypatch.setattr("workflow_engine.init_wizard._is_interactive", lambda: True)
+        monkeypatch.setattr("task_engine.init_wizard._is_interactive", lambda: True)
 
         answers = iter(["1", "dev.db", "n"])
         monkeypatch.setattr("builtins.input", lambda prompt="": next(answers))
@@ -57,7 +57,7 @@ class TestInteractive:
 
     def test_ctrl_c_leaves_no_files(self, tmp_path, monkeypatch):
         monkeypatch.chdir(tmp_path)
-        monkeypatch.setattr("workflow_engine.init_wizard._is_interactive", lambda: True)
+        monkeypatch.setattr("task_engine.init_wizard._is_interactive", lambda: True)
 
         def interrupt(prompt=""):
             raise KeyboardInterrupt
@@ -71,7 +71,7 @@ class TestInteractive:
 class TestImportNeverPrompts:
     def test_import_with_stdin_closed(self):
         result = subprocess.run(
-            [sys.executable, "-c", "import workflow_engine; print('ok')"],
+            [sys.executable, "-c", "import task_engine; print('ok')"],
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,

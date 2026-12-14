@@ -1,4 +1,4 @@
-# workflow-engine
+# task-engine
 
 A workflow engine driven by validated JSON definitions. Every transition runs a
 registered Python function (a **UDF**); instances are pinned to the exact
@@ -14,7 +14,7 @@ Runs on Python 3.11+.
 | In-memory | Tests and a first look | No database at all; data is lost when the process exits |
 
 `Engine(Config())` never asks which one you want and never reads your environment.
-The opt-in `workflow-engine init` wizard is the one place a first-time user is
+The opt-in `task-engine init` wizard is the one place a first-time user is
 prompted; it writes `.env` and never runs on import.
 
 It is a **library**, and it behaves like a guest in your application's database:
@@ -26,14 +26,14 @@ and it does not open a connection behind your back.
 ## Install
 
 ```bash
-pip install workflow-engine               # core: definitions, in-memory engine
-pip install "workflow-engine[postgres]"   # + psycopg, alembic, sqlalchemy
+pip install task-engine-py               # core: definitions, in-memory engine
+pip install "task-engine-py[postgres]"   # + psycopg, alembic, sqlalchemy
 ```
 
 The core install is dependency-light. `psycopg`, `alembic` and `sqlalchemy` come
 with the `postgres` extra and are imported only when you use a database.
 
-The package installs **one** top-level module, `workflow_engine`. It does not put
+The package installs **one** top-level module, `task_engine`. It does not put
 `db`, `schema`, `udf` or any other generic name into your `site-packages`.
 
 ---
@@ -69,7 +69,7 @@ The package installs **one** top-level module, `workflow_engine`. It does not pu
 In-memory, no database, nothing to install beyond the package:
 
 ```python
-from workflow_engine import Engine, Config, UdfRegistry
+from task_engine import Engine, Config, UdfRegistry
 
 reg = UdfRegistry()
 
@@ -101,28 +101,28 @@ If that runs, the rest of this document is detail.
 Five steps, in the order you actually do them.
 
 ```bash
-pip install "workflow-engine[postgres]"
+pip install "task-engine-py[postgres]"
 export DATABASE_URL=postgresql://app:pw@localhost:5432/mydb
-workflow-engine migrate --dsn "$DATABASE_URL"     # once, or per deploy
+task-engine migrate --dsn "$DATABASE_URL"     # once, or per deploy
 ```
 
 ### Setup with a schema
 
 Keeping this library's seven tables out of `public` is one flag on every command.
-`--schema` (or `WORKFLOW_SCHEMA`) creates the schema if missing and puts both the
+`--schema` (or `TASK_SCHEMA`) creates the schema if missing and puts both the
 tables and `alembic_version` inside it:
 
 ```bash
-export WORKFLOW_SCHEMA=workflow
-workflow-engine migrate --dsn "$DATABASE_URL" --schema "$WORKFLOW_SCHEMA"
-workflow-engine check   --dsn "$DATABASE_URL" --schema "$WORKFLOW_SCHEMA"
-workflow-engine scheduler --schema "$WORKFLOW_SCHEMA"
+export TASK_SCHEMA=workflow
+task-engine migrate --dsn "$DATABASE_URL" --schema "$TASK_SCHEMA"
+task-engine check   --dsn "$DATABASE_URL" --schema "$TASK_SCHEMA"
+task-engine scheduler --schema "$TASK_SCHEMA"
 ```
 
 ```python
 engine = Engine(Config(
     dsn=os.environ["DATABASE_URL"],
-    schema=os.environ["WORKFLOW_SCHEMA"],
+    schema=os.environ["TASK_SCHEMA"],
 ))
 ```
 
@@ -131,7 +131,7 @@ engine checks at startup. `reset --schema` drops only that schema's tables.
 Application grants also target the real schema (`migrate --app-role myapp`).
 
 ```python
-from workflow_engine import Engine, Config, register_udf
+from task_engine import Engine, Config, register_udf
 
 engine = Engine(Config(
     dsn=os.environ["DATABASE_URL"],   # or pass connection_factory=...
@@ -143,7 +143,7 @@ engine.load_definitions("workflows/")  # deploy every *.json in a directory
 ```
 
 ```bash
-workflow-engine scheduler --worker-id sched-1    # a separate process
+task-engine scheduler --worker-id sched-1    # a separate process
 ```
 
 ### What the engine does and does not do
@@ -158,7 +158,7 @@ workflow-engine scheduler --worker-id sched-1    # a separate process
 **Why `dsn=None` does not read your environment.** An explicit `Config()` builds
 an in-memory engine. It will not silently adopt a production DSN because a stray
 `.env` or shell variable happens to be set. Pass `Config(env_fallback=True)` to
-opt into `WORKFLOW_DATABASE_URL` / `DATABASE_URL` / `.env` — that is what the CLI
+opt into `TASK_DATABASE_URL` / `DATABASE_URL` / `.env` — that is what the CLI
 does.
 
 ### Using your own connection pool
@@ -180,7 +180,7 @@ The engine never closes a connection it did not create.
 
 ### Two roles
 
-`workflow-engine migrate --app-role myapp` applies `grants.sql` and prints what it
+`task-engine migrate --app-role myapp` applies `grants.sql` and prints what it
 did. The rule that matters: the application role gets `SELECT` and `INSERT` on
 `instance_history` and **no** `UPDATE` or `DELETE`. The append-only trigger in the
 schema enforces the same thing even if a grant is misconfigured.
@@ -189,15 +189,15 @@ schema enforces the same thing even if a grant is misconfigured.
 
 | Command | What it does |
 |---|---|
-| `workflow-engine init` | opt-in wizard: backend, DSN, schema, writes `.env`, migrate |
-| `workflow-engine migrate --dsn ...` | create or upgrade the schema (advisory-locked); `--schema` creates it |
-| `workflow-engine migrate --app-role myapp` | …and apply the application grants in the configured schema |
-| `workflow-engine check --dsn ...` | schema version + connectivity; **exit 2 if no DSN**, 1 if unhealthy |
-| `workflow-engine check --udf-module app:build_registry` | also run the UDF-09 startup check |
-| `workflow-engine scheduler` | run the timer loop (safe to run several at once) |
-| `workflow-engine validate path.json` | validate a definition, no database needed |
-| `workflow-engine viz path.json` | print a definition's graph; `--out DIR` writes files |
-| `workflow-engine reset --dsn ...` | drop and recreate **this library's** tables; `--schema` limits it |
+| `task-engine init` | opt-in wizard: backend, DSN, schema, writes `.env`, migrate |
+| `task-engine migrate --dsn ...` | create or upgrade the schema (advisory-locked); `--schema` creates it |
+| `task-engine migrate --app-role myapp` | …and apply the application grants in the configured schema |
+| `task-engine check --dsn ...` | schema version + connectivity; **exit 2 if no DSN**, 1 if unhealthy |
+| `task-engine check --udf-module app:build_registry` | also run the UDF-09 startup check |
+| `task-engine scheduler` | run the timer loop (safe to run several at once) |
+| `task-engine validate path.json` | validate a definition, no database needed |
+| `task-engine viz path.json` | print a definition's graph; `--out DIR` writes files |
+| `task-engine reset --dsn ...` | drop and recreate **this library's** tables; `--schema` limits it |
 
 `init` never prompts when stdin is not a TTY, when `--non-interactive` is passed,
 or when `CI` is set; in those modes it requires `--db`. `check --allow-memory` is
@@ -267,7 +267,7 @@ Two things the menu makes obvious:
 
 ```bash
 python examples/demo.py --auto --db "sqlite:///demo.db"
-python examples/demo.py --auto --db "postgresql://user:pass@localhost/workflow_engine"
+python examples/demo.py --auto --db "postgresql://user:pass@localhost/task_engine"
 python examples/demo.py --seed --db "sqlite:///demo.db" --reset   # drop and start over
 ```
 
@@ -318,8 +318,8 @@ The `examples/` directory holds real, valid definitions. All eight load and
 validate out of the box:
 
 ```bash
-workflow-engine load examples/DocumentApproval.json
-workflow-engine validate examples/DocumentApproval.json
+task-engine load examples/DocumentApproval.json
+task-engine validate examples/DocumentApproval.json
 ```
 
 ```
@@ -363,8 +363,8 @@ uv run python examples/payment_demo.py
 `DocumentApproval` with an empty registry and the gate blocks it:
 
 ```python
-from workflow_engine import Engine, Config, UdfRegistry
-from workflow_engine import PublishBlocked
+from task_engine import Engine, Config, UdfRegistry
+from task_engine import PublishBlocked
 
 eng = Engine.build(registry=UdfRegistry())
 try:
@@ -387,7 +387,7 @@ private deep copy: mutate it and the new state stores it. Returning a state
 outside the transition's `targets` is rejected (UDF-04).
 
 ```python
-from workflow_engine import UdfRegistry
+from task_engine import UdfRegistry
 
 reg = UdfRegistry()
 
@@ -415,7 +415,7 @@ draft, runs the publish gate over them **as one batch** (so siblings can refer
 to each other), and publishes. If anything is wrong, nothing is published.
 
 ```python
-from workflow_engine import Engine
+from task_engine import Engine
 
 eng = Engine.build(registry=reg)
 result = eng.deploy("examples/DocumentApproval.json")
@@ -434,7 +434,7 @@ print(inst.workflow_version)   # 1
 ### Step 4 — ask what the caller may do, then do it
 
 ```python
-from workflow_engine import Engine
+from task_engine import Engine
 
 print([a.action for a in eng.available_actions(inst.id, {"author"})])
 # ['submit']            — author can submit from Draft
@@ -707,19 +707,19 @@ normal case under an injected clock, and easy to hit with a fast self loop.
 
 ```bash
 cp .env.example .env          # set DATABASE_URL=postgresql://user:pass@host:5432/db
-workflow-engine migrate       # must run before the app starts
-workflow-engine check         # schema version + connectivity
+task-engine migrate       # must run before the app starts
+task-engine check         # schema version + connectivity
 ```
 
 Then build the engine from settings instead of the in-memory defaults:
 
 ```python
-from workflow_engine import Engine
+from task_engine import Engine
 
 eng = Engine.from_settings(registry=reg, migrate_schema=False)
 ```
 
-`from_settings()` reads `DATABASE_URL` (and `WORKFLOW_SCHEMA`) and wires the SQL
+`from_settings()` reads `DATABASE_URL` (and `TASK_SCHEMA`) and wires the SQL
 adapters — PostgreSQL or a file SQLite. With no `DATABASE_URL` it logs a warning
 and falls back to in-memory (D-05).
 
@@ -731,7 +731,7 @@ alembic revision -m "add index on state_timer"
 alembic upgrade head
 ```
 
-`workflow-engine reset` drops this project's tables and re-migrates — it is
+`task-engine reset` drops this project's tables and re-migrates — it is
 destructive and meant for local development.
 
 ---
@@ -767,7 +767,7 @@ print(len(eng.get_history(inst.id)))           # unchanged
 call `redact_history()` periodically:
 
 ```python
-# WORKFLOW_HISTORY_RETENTION_DAYS=30 in .env, or pass it to Engine.build(...)
+# TASK_HISTORY_RETENTION_DAYS=30 in .env, or pass it to Engine.build(...)
 eng.redact_history()                 # clears ctx on rows older than the window
 ```
 
@@ -799,9 +799,9 @@ engine = Engine(Config(
 The same settings come from the environment:
 
 ```bash
-WORKFLOW_MASK_FIELDS=ssn,candidate.email,payment.*.card
-WORKFLOW_MASK_MARKER=***
-WORKFLOW_MASK_HASH=0
+TASK_MASK_FIELDS=ssn,candidate.email,payment.*.card
+TASK_MASK_MARKER=***
+TASK_MASK_HASH=0
 ```
 
 A path that does not exist is a no-op, an existing `None` becomes the marker, and
@@ -829,7 +829,7 @@ database returns zeros, and terminal instances are excluded from time-in-state.
 ## Structured fire logs (OPS-03)
 
 Every transition attempt writes exactly one record to the
-`workflow_engine.fire` logger — manual, timer, child-event, replay, refusal and
+`task_engine.fire` logger — manual, timer, child-event, replay, refusal and
 failure alike:
 
 ```
@@ -839,7 +839,7 @@ trigger=manual udf=submit_for_review actor=alice duration_ms=0.4
 
 The record carries `instance_id, workflow, workflow_version, action, trigger,
 actor, from_state, to_state, udf, duration_ms, result, error_code,
-idempotent_replay, run_id` in `record.workflow_engine` (ready for a JSON
+idempotent_replay, run_id` in `record.task_engine` (ready for a JSON
 formatter). It never includes `ctx`, `inputs` or a masked field. `result` is
 `ok`, `rejected` or `failed`; refusals log at WARNING and failures at ERROR. A
 broken log handler cannot roll back a transition.
@@ -973,7 +973,7 @@ per source state at load time (DEF-06).
 | `check` exits 2 | no DSN configured | pass `--dsn`, set `DATABASE_URL`, or use `--allow-memory` |
 | Startup says "no workflow schema" | you migrated `public` but configured `schema="workflow"` | migrate with the same `--schema` |
 | A sensitive field is visible in history | it is not in `mask_fields` | add its dotted path (live `ctx` stays unmasked by design) |
-| `WORKFLOW_DB_DRIVER` does nothing | it was removed | the driver is inferred from the DSN scheme |
+| `TASK_DB_DRIVER` does nothing | it was removed | the driver is inferred from the DSN scheme |
 
 ---
 
@@ -981,24 +981,24 @@ per source state at load time (DEF-06).
 
 | Package | Spec section | Contents |
 |---|---|---|
-| `workflow_engine/schema/` | DEF-01→10 | definition models, published JSON Schema, loader |
-| `workflow_engine/validation/` | VAL-01→20 | pure validators, structured `Issue`s, publish gate |
-| `workflow_engine/udf/` | UDF-01→10 | registry, executor + contract, narrow handle, outbox |
-| `workflow_engine/versioning/` | VER-01→10 | lifecycle rules, `DefinitionStore` port, memory + SQL adapters |
-| `workflow_engine/instances/` | INS, TRN, PAR, TIM | instance service, transitions, parents, timers, scheduler |
-| `workflow_engine/instances/masking.py` | SEC-05 | dotted-path masking for stored snapshots |
-| `workflow_engine/instances/metrics.py` | OPS-02 | the metrics read model + Prometheus text renderer |
-| `workflow_engine/observability.py` | OPS-03 | the one structured record per fire attempt |
-| `workflow_engine/init_wizard.py` | T-09 | the opt-in `init` wizard; never runs on import |
-| `workflow_engine/db/` | PER | adapter ports, connection pool, SQLite + PostgreSQL, settings |
-| `workflow_engine/migrations/` | PER-06 | Alembic revisions, shipped as package data |
-| `workflow_engine/engine.py` | API-02 | `Engine`, `build`, `from_settings`, module-level functions |
-| `workflow_engine/config.py` | API-01 | `Config`: DSN, schema, pool, ctx limit |
-| `workflow_engine/cli.py` | API-03 | the `workflow-engine` command |
-| `workflow_engine/testing/` | TST | `FakeClock`, `in_memory_engine`, `temporary_schema`, pytest plugin |
-| `workflow_engine/viz.py` | VIZ-01→10 | Mermaid, DOT, hierarchy, invalid-draft marking |
-| `workflow_engine/http.py` | API-03 | optional thin HTTP layer (no framework dependency) |
-| `workflow_engine/grants.sql` | PER-08 | the application-role grant template |
+| `task_engine/schema/` | DEF-01→10 | definition models, published JSON Schema, loader |
+| `task_engine/validation/` | VAL-01→20 | pure validators, structured `Issue`s, publish gate |
+| `task_engine/udf/` | UDF-01→10 | registry, executor + contract, narrow handle, outbox |
+| `task_engine/versioning/` | VER-01→10 | lifecycle rules, `DefinitionStore` port, memory + SQL adapters |
+| `task_engine/instances/` | INS, TRN, PAR, TIM | instance service, transitions, parents, timers, scheduler |
+| `task_engine/instances/masking.py` | SEC-05 | dotted-path masking for stored snapshots |
+| `task_engine/instances/metrics.py` | OPS-02 | the metrics read model + Prometheus text renderer |
+| `task_engine/observability.py` | OPS-03 | the one structured record per fire attempt |
+| `task_engine/init_wizard.py` | T-09 | the opt-in `init` wizard; never runs on import |
+| `task_engine/db/` | PER | adapter ports, connection pool, SQLite + PostgreSQL, settings |
+| `task_engine/migrations/` | PER-06 | Alembic revisions, shipped as package data |
+| `task_engine/engine.py` | API-02 | `Engine`, `build`, `from_settings`, module-level functions |
+| `task_engine/config.py` | API-01 | `Config`: DSN, schema, pool, ctx limit |
+| `task_engine/cli.py` | API-03 | the `task-engine` command |
+| `task_engine/testing/` | TST | `FakeClock`, `in_memory_engine`, `temporary_schema`, pytest plugin |
+| `task_engine/viz.py` | VIZ-01→10 | Mermaid, DOT, hierarchy, invalid-draft marking |
+| `task_engine/http.py` | API-03 | optional thin HTTP layer (no framework dependency) |
+| `task_engine/grants.sql` | PER-08 | the application-role grant template |
 | `examples/` | DEF-10 | the five definitions, `udfs.py`, and `demo.py` |
 | `docs/erd.md`, `docs/erd.html` | PER | entity-relationship diagrams of the seven tables |
 | `tests/` | TST | one test per requirement, plus store contract suites |
@@ -1017,7 +1017,7 @@ cannot change that — a separate registry, so a callback can never redirect a
 transition by returning a state name.
 
 ```python
-from workflow_engine import register_callback
+from task_engine import register_callback
 
 @register_callback("notify_finance")
 def notify_finance(ctx, engine):
@@ -1097,11 +1097,11 @@ stateDiagram-v2
 SVG/PNG rendering needs the optional dependency:
 
 ```bash
-pip install "workflow-engine[viz]"
+pip install "task-engine-py[viz]"
 ```
 
 ```python
-from workflow_engine.viz import render
+from task_engine.viz import render
 render(engine.export_graph("Doc", fmt="dot"), fmt="svg")
 ```
 
@@ -1119,7 +1119,7 @@ engine.export_to("docs/diagrams")        # every workflow, 4 text formats
 or from the command line:
 
 ```bash
-workflow-engine viz examples/*.json --out docs/diagrams
+task-engine viz examples/*.json --out docs/diagrams
 ```
 
 | Format | File | Needs Graphviz |
@@ -1213,9 +1213,9 @@ Testing your own workflows: see [Testing your own workflows](#testing-your-own-w
 - **One connection per transaction**: the engine checks a connection out of the
   pool for each scope, which is what makes the failed-attempt log (`PER-03`)
   genuinely independent of the transaction that rolled back.
-- **Only `workflow_engine` is installed**: no `db`, `schema` or `udf` package lands
+- **Only `task_engine` is installed**: no `db`, `schema` or `udf` package lands
   in your `site-packages`.
-- **Schema setup is one flag**: `--schema` / `WORKFLOW_SCHEMA` creates the schema,
+- **Schema setup is one flag**: `--schema` / `TASK_SCHEMA` creates the schema,
   puts the tables and `alembic_version` inside it, and `reset`/grants never touch
   `public`.
 - **Masking is opt-in and snapshot-only**: a configured path never appears in a

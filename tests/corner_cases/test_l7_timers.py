@@ -6,7 +6,7 @@ from datetime import timedelta
 
 import pytest
 
-from workflow_engine.instances.timer_rules import is_stale
+from task_engine.instances.timer_rules import is_stale
 
 from tests.corner_cases.harness import (
     FakeClock,
@@ -114,7 +114,7 @@ class Test_7_1_7_2_TimersAndCancellation:
         eng.deploy(body)
         inst = eng.create_instance("One").instance
         # arming the same transition for the same visit again supersedes, not adds
-        from workflow_engine.instances.timer_rules import arm_timers
+        from task_engine.instances.timer_rules import arm_timers
 
         arm_timers(eng.timers, instance=eng.get_instance(inst.id),
                    definition_for=eng.instances.definition_for, now=clock())
@@ -672,7 +672,7 @@ class Test_7_21_7_22_TzAndRetired:
         assert timer.due_at.utcoffset() == timedelta(0)
 
     def test_a_timer_fires_for_a_retired_workflow(self):
-        from workflow_engine.versioning import DefinitionRef
+        from task_engine.versioning import DefinitionRef
 
         clock = FakeClock()
         eng = build_engine(registry_with(to_end="Z"), clock=clock)
@@ -774,7 +774,7 @@ class Test_7_24_Overflow:
         """VAL-13, FIXED: `P9999Y` is legal ISO-8601 but adding it to a date
         overflows `datetime`, so validation now refuses it outright instead of
         accepting it and failing later at arming time."""
-        from workflow_engine.validation.dependencies import (
+        from task_engine.validation.dependencies import (
             MAX_TIMER_DURATION,
             is_valid_positive_iso8601_duration,
         )
@@ -787,9 +787,9 @@ class Test_7_24_Overflow:
         assert MAX_TIMER_DURATION.days == 3650
 
     def test_the_validator_reports_the_bad_duration_on_a_definition(self):
-        from workflow_engine.validation.dependencies import check_timer_durations
-        from workflow_engine.validation.issues import INVALID_TIMER_DURATION
-        from workflow_engine.schema import load_definition
+        from task_engine.validation.dependencies import check_timer_durations
+        from task_engine.validation.issues import INVALID_TIMER_DURATION
+        from task_engine.schema import load_definition
 
         body = definition(
             "Huge", states=[
@@ -806,7 +806,7 @@ class Test_7_24_Overflow:
     def test_arming_a_too_long_duration_is_a_clean_error(self):
         """Defence in depth: even if validation were bypassed, arming raises a
         typed error rather than letting `now + delta` raise OverflowError."""
-        from workflow_engine.instances.durations import DurationError, parse_duration
+        from task_engine.instances.durations import DurationError, parse_duration
 
         with pytest.raises(DurationError) as exc:
             parse_duration("P9999Y")

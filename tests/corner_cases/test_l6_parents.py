@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from workflow_engine.instances.model import thaw
-from workflow_engine.udf.errors import TransitionRejected
+from task_engine.instances.model import thaw
+from task_engine.udf.errors import TransitionRejected
 
 from tests.corner_cases.harness import (
     build_engine,
@@ -156,13 +156,13 @@ class Test_6_1_6_2_ParentTerminal:
 # ===========================================================================
 class Test_6_3_6_5_Aggregate:
     def test_aggregate_over_zero_children(self):
-        from workflow_engine.instances.children import aggregate_of
+        from task_engine.instances.children import aggregate_of
 
         agg = aggregate_of([])
         assert agg.total == 0 and agg.active == 0 and agg.terminal == 0
         assert agg.by_outcome == {}
         # 'all over an empty set is vacuously true': assert the helper's answer
-        from workflow_engine.instances.children import all_outcome
+        from task_engine.instances.children import all_outcome
 
         assert all_outcome([], "passed") is False, (
             "the engine deliberately returns False for an empty set, so a join "
@@ -170,8 +170,8 @@ class Test_6_3_6_5_Aggregate:
         )
 
     def test_aggregate_counts_null_outcomes_and_relations(self):
-        from workflow_engine.instances.children import aggregate_of
-        from workflow_engine.udf.handle import ChildRef
+        from task_engine.instances.children import aggregate_of
+        from task_engine.udf.handle import ChildRef
 
         refs = [
             ChildRef(id="1", workflow="W", state="A", outcome=None, is_terminal=False),
@@ -185,8 +185,8 @@ class Test_6_3_6_5_Aggregate:
         assert None not in agg.by_outcome
 
     def test_n_of_m_counting(self):
-        from workflow_engine.instances.children import count_outcome
-        from workflow_engine.udf.handle import ChildRef
+        from task_engine.instances.children import count_outcome
+        from task_engine.udf.handle import ChildRef
 
         refs = [ChildRef(id=str(i), workflow="W", state="B",
                          outcome="passed" if i < 3 else "failed", is_terminal=True)
@@ -347,7 +347,7 @@ class Test_6_12_Cascade:
 # ===========================================================================
 class Test_6_15_6_17_Transfer:
     def _setup(self):
-        from workflow_engine.instances.children import transfer_child
+        from task_engine.instances.children import transfer_child
 
         reg2 = registry_with(close_par="Closed", on_child="Closed", kid_go="End",
                              move="Moved", receive="Received")
@@ -405,7 +405,7 @@ class Test_6_15_6_17_Transfer:
         assert result.created.parent_id == p1.id
 
     def test_a_moved_outcome_does_not_count_as_complete_for_a_join(self):
-        from workflow_engine.instances.children import child_ref
+        from task_engine.instances.children import child_ref
 
         eng, transfer_child, par, mover = self._setup()
         p1 = eng.create_instance("Holder").instance
@@ -447,7 +447,7 @@ class Test_6_18_Helpers:
 
         snapshot(eng)
         # the completed child must not be acted on again
-        from workflow_engine.instances.errors import TerminalInstanceState
+        from task_engine.instances.errors import TerminalInstanceState
 
         with pytest.raises(TerminalInstanceState):
             eng.fire(done.id, "reject", actor="a", roles={"r"})
@@ -473,7 +473,7 @@ class Test_6_19_ChildNotPublished:
             return "Closed"
 
         # no gate, so the parent can be published even though Kid is only a draft
-        from workflow_engine.engine import Engine
+        from task_engine.engine import Engine
         from tests.corner_cases.harness import FakeClock
 
         eng = Engine.build(registry=reg2, clock=FakeClock(), gate_on_publish=False)
@@ -486,7 +486,7 @@ class Test_6_19_ChildNotPublished:
                  "trigger": "manual", "action": "go", "allowedRoles": ["r"]},
             ], relations={"kid": "Kid"},
         )
-        from workflow_engine.versioning.errors import NoPublishedVersion
+        from task_engine.versioning.errors import NoPublishedVersion
 
         eng.deploy(parent)                          # gate off: Par publishes
         eng.definitions.save_draft(kid_body())      # Kid stays a DRAFT

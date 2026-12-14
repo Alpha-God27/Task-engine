@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from workflow_engine.udf import (
+from task_engine.udf import (
     EngineHandle,
     InvalidTargetError,
     MissingUdfError,
@@ -32,8 +32,8 @@ from workflow_engine.udf import (
     udf_usage_report,
     verify_live_udfs,
 )
-from workflow_engine.udf.audit import find_forbidden_imports
-from workflow_engine.udf.testing import InMemoryBackend
+from task_engine.udf.audit import find_forbidden_imports
+from task_engine.udf.testing import InMemoryBackend
 
 
 # --------------------------------------------------------------------------
@@ -386,7 +386,7 @@ class TestNoDatabaseAccess:
         ],
     )
     def test_udf_06_import_scanner(self, source, expected):
-        from workflow_engine.udf.audit import DEFAULT_FORBIDDEN_IMPORTS
+        from task_engine.udf.audit import DEFAULT_FORBIDDEN_IMPORTS
 
         assert len(find_forbidden_imports(source, DEFAULT_FORBIDDEN_IMPORTS)) == expected
 

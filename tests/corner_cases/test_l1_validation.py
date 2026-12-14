@@ -10,16 +10,16 @@ import json
 
 import pytest
 
-from workflow_engine.schema import DefinitionError, load_definition
-from workflow_engine.validation import (
+from task_engine.schema import DefinitionError, load_definition
+from task_engine.validation import (
     ValidatorRegistry,
     only_warnings,
     save_draft,
     validate_bundle,
     validate_definition,
 )
-from workflow_engine.validation.bundle import check_relation_cycles_and_nesting
-from workflow_engine.validation.issues import (
+from task_engine.validation.bundle import check_relation_cycles_and_nesting
+from task_engine.validation.issues import (
     DEAD_END_STATE,
     DUPLICATE_ACTION_FOR_STATE,
     DUPLICATE_STATE_NAME,
@@ -491,7 +491,7 @@ class Test_1_16_Durations:
         ("1h", False), ("P1W2D", False), ("pt1h", False), ("P1DT", False),
     ])
     def test_duration_accepted_or_rejected(self, value, valid):
-        from workflow_engine.validation.dependencies import is_valid_positive_iso8601_duration
+        from task_engine.validation.dependencies import is_valid_positive_iso8601_duration
 
         assert is_valid_positive_iso8601_duration(value) is valid, value
 
@@ -503,7 +503,7 @@ class Test_1_16_Durations:
     def test_huge_year_duration_does_not_overflow_at_parse(self):
         """P9999Y parses to a timedelta fine (it is < 274 years each); arming must
         not crash. This asserts the parse alone does not raise OverflowError."""
-        from workflow_engine.instances.durations import DurationError, parse_duration
+        from task_engine.instances.durations import DurationError, parse_duration
 
         try:
             delta = parse_duration("P9999Y")
@@ -604,9 +604,9 @@ class Test_1_19_1_20_CyclesAndDepth:
 class Test_1_21_BatchAtomicity:
     def test_batch_all_or_nothing(self):
         """Decision: a publish batch is atomic. One bad member publishes nothing."""
-        from workflow_engine.engine import Engine
+        from task_engine.engine import Engine
         from tests.corner_cases.harness import registry_with
-        from workflow_engine.versioning.errors import PublishBlocked
+        from task_engine.versioning.errors import PublishBlocked
 
         good = load_definition(wf(
             [{"name": "A", "is_start_state": True},
@@ -695,7 +695,7 @@ class Test_1_25_SaveVsPublish:
         assert codes(report) & {MISSING_ALLOWED_ROLES, UNKNOWN_UDF}
 
         with pytest.raises(DefinitionError):
-            from workflow_engine.validation import publish
+            from task_engine.validation import publish
             publish(defn, registry=ValidatorRegistry(udfs={"other"}))
 
     def test_warnings_never_block_by_default(self):
@@ -704,7 +704,7 @@ class Test_1_25_SaveVsPublish:
             [{"from": ["A"], "targets": ["B"], "udf": "u", "trigger": "timer", "after": "PT1H"}],
         )
         defn = load_definition(body)
-        from workflow_engine.validation import publish
+        from task_engine.validation import publish
         publish(defn, registry=ValidatorRegistry(udfs={"u"}))     # no raise
 
     def test_strict_lint_on_and_off(self):
@@ -755,7 +755,7 @@ class Test_1_27_UdfNames:
         Using a hand-built ValidatorRegistry containing the bad name would hide
         this, so this test uses a real UdfRegistry, exactly as PublishGate does.
         """
-        from workflow_engine.udf import UdfRegistry
+        from task_engine.udf import UdfRegistry
 
         body = two_state()
         body["transitions"][0]["udf"] = "has spaces and !"

@@ -26,8 +26,8 @@ from pathlib import Path
 # Make the package importable when this file is run directly.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from workflow_engine.engine import Engine                      # noqa: E402
-from workflow_engine.instances.model import thaw               # noqa: E402
+from task_engine.engine import Engine                      # noqa: E402
+from task_engine.instances.model import thaw               # noqa: E402
 
 EXAMPLES = Path(__file__).resolve().parent
 EXAMPLE_FILES = ("DocumentApproval", "Requisition", "Application", "InterviewRound", "audit-check")
@@ -69,13 +69,13 @@ def build_engine(db_url: str | None, clock: DemoClock, *, reset: bool = False) -
         return Engine.build(registry=registry, clock=clock)
 
     os.environ["DATABASE_URL"] = db_url
-    from workflow_engine.db import create_db_adapter
-    from workflow_engine.db.config import DBConfig
-    from workflow_engine.db.migrations import migrate, reset as reset_schema
-    from workflow_engine.instances.postgres import SqlInstanceStore
-    from workflow_engine.instances.postgres_timers import SqlTimerStore
-    from workflow_engine.schema import load_definition
-    from workflow_engine.versioning.postgres import SqlDefinitionStore
+    from task_engine.db import create_db_adapter
+    from task_engine.db.config import DBConfig
+    from task_engine.db.migrations import migrate, reset as reset_schema
+    from task_engine.instances.postgres import SqlInstanceStore
+    from task_engine.instances.postgres_timers import SqlTimerStore
+    from task_engine.schema import load_definition
+    from task_engine.versioning.postgres import SqlDefinitionStore
 
     config = DBConfig.from_url(db_url)
     adapter = create_db_adapter(config)
@@ -248,7 +248,7 @@ def run_auto(engine: Engine, clock: DemoClock) -> None:
 
     heading("4. a manager cannot do an author's action (role check)")
     doc3 = engine.create_instance("DocumentApproval", ctx={"title": "Draft"}).instance
-    from workflow_engine.instances.errors import NotAuthorized
+    from task_engine.instances.errors import NotAuthorized
 
     try:
         engine.fire(doc3.id, "submit", actor="mallory", roles={"manager"})
@@ -257,7 +257,7 @@ def run_auto(engine: Engine, clock: DemoClock) -> None:
         print(f"  refused as expected: {exc}")
 
     heading("5. a UDF can refuse a transition (bad data)")
-    from workflow_engine.udf.errors import TransitionRejected
+    from task_engine.udf.errors import TransitionRejected
 
     doc4 = engine.create_instance("DocumentApproval", ctx={}).instance   # no title
     try:
@@ -390,7 +390,7 @@ def _ask(prompt: str, default: str = "") -> str:
 
 def _pick_instance(engine: Engine, workflow: str | None = None,
                    run_id: str | None = None) -> str | None:
-    from workflow_engine.instances.store import InstanceFilter
+    from task_engine.instances.store import InstanceFilter
 
     flt = InstanceFilter(workflow=workflow, run_id=run_id)
     page = list(engine.store.list_instances(flt, limit=50))
@@ -442,7 +442,7 @@ def run_menu(engine: Engine, clock: DemoClock, seed: bool) -> None:
             return
 
         if choice == "1":
-            from workflow_engine.instances.store import InstanceFilter
+            from task_engine.instances.store import InstanceFilter
 
             scope = _ask(f"  show only this run ({run_id})? y/n", "y").lower()
             flt = InstanceFilter() if scope.startswith("n") else InstanceFilter(run_id=run_id)

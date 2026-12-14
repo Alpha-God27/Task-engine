@@ -81,7 +81,7 @@ class Test_9_1_InvariantChecker:
 
         # corrupt the instance's state so it no longer matches the history head
         cur = eng.get_instance(inst.id)
-        from workflow_engine.instances.model import Instance
+        from task_engine.instances.model import Instance
 
         broken = Instance(
             id=cur.id, workflow=cur.workflow, workflow_version=cur.workflow_version,
@@ -125,7 +125,7 @@ class Test_9_1_InvariantChecker:
         eng.create_instance("Kid", parent_id=p.id, relation="kid")
 
         # the API refuses this now (PAR-09)
-        from workflow_engine.instances.errors import ParentHasLiveChildren
+        from task_engine.instances.errors import ParentHasLiveChildren
 
         with pytest.raises(ParentHasLiveChildren):
             eng.fire(p.id, "close", actor="a", roles={"r"})
@@ -221,7 +221,7 @@ class Test_9_3_9_4_Restart:
     def test_state_survives_a_rebuild_of_the_engine(self, tmp_path):
         """A restart rebuilds the engine over the SAME store; nothing is lost and
         the invariants still hold."""
-        from workflow_engine.instances.memory import InMemoryInstanceStore
+        from task_engine.instances.memory import InMemoryInstanceStore
 
         store = InMemoryInstanceStore()
         clock = FakeClock()
@@ -248,8 +248,8 @@ class Test_9_3_9_4_Restart:
         assert check_invariants(eng2) == []
 
     def test_overdue_timers_fire_after_a_restart(self):
-        from workflow_engine.instances.memory import InMemoryInstanceStore
-        from workflow_engine.instances.timer_memory import InMemoryTimerStore
+        from task_engine.instances.memory import InMemoryInstanceStore
+        from task_engine.instances.timer_memory import InMemoryTimerStore
 
         store = InMemoryInstanceStore()
         timers = InMemoryTimerStore()
@@ -297,10 +297,10 @@ class Test_9_3_KillNine:
         child = tmp_path / "child.py"
         child.write_text(
             "import sys, time\n"
-            "from workflow_engine import Engine, Config, UdfRegistry\n"
-            "from workflow_engine.db import create_db_adapter\n"
-            "from workflow_engine.db.config import DBConfig\n"
-            "from workflow_engine.db.migrations import migrate\n"
+            "from task_engine import Engine, Config, UdfRegistry\n"
+            "from task_engine.db import create_db_adapter\n"
+            "from task_engine.db.config import DBConfig\n"
+            "from task_engine.db.migrations import migrate\n"
             "url = sys.argv[1]\n"
             "a = create_db_adapter(DBConfig.from_url(url)); a.connect(); migrate(a)\n"
             "reg = UdfRegistry()\n"
@@ -353,14 +353,14 @@ class Test_9_3_KillNine:
             proc.wait(timeout=30)
 
         # restart over the same file and check nothing was half-applied
-        from workflow_engine.db import create_db_adapter
-        from workflow_engine.db.config import DBConfig
-        from workflow_engine.db.migrations import migrate
-        from workflow_engine.engine import Engine
-        from workflow_engine.schema import load_definition
-        from workflow_engine.instances.postgres import PostgresInstanceStore
-        from workflow_engine.instances.postgres_timers import PostgresTimerStore
-        from workflow_engine.versioning.postgres import PostgresDefinitionStore
+        from task_engine.db import create_db_adapter
+        from task_engine.db.config import DBConfig
+        from task_engine.db.migrations import migrate
+        from task_engine.engine import Engine
+        from task_engine.schema import load_definition
+        from task_engine.instances.postgres import PostgresInstanceStore
+        from task_engine.instances.postgres_timers import PostgresTimerStore
+        from task_engine.versioning.postgres import PostgresDefinitionStore
 
         adapter = create_db_adapter(DBConfig.from_url(url))
         adapter.connect()
@@ -561,7 +561,7 @@ class Test_9_7_FullScenario:
         assert check_invariants(eng) == []
 
     def test_retiring_v1_does_not_stop_a_running_instance(self):
-        from workflow_engine.versioning import DefinitionRef
+        from task_engine.versioning import DefinitionRef
 
         clock = FakeClock()
         eng = build_engine(_scenario_registry(), clock=clock)

@@ -12,8 +12,8 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from workflow_engine.engine import Engine
-from workflow_engine.udf import UdfRegistry
+from task_engine.engine import Engine
+from task_engine.udf import UdfRegistry
 
 T0 = datetime(2026, 1, 1, 9, 0, tzinfo=timezone.utc)
 
@@ -85,7 +85,7 @@ class TestHistoryCoversEveryStateChange:
             inputs={"comment": "looks fine", "priority": 2},
         )
         row = eng.get_history(inst.id)[1]
-        from workflow_engine.instances.model import thaw
+        from task_engine.instances.model import thaw
 
         assert thaw(row.inputs) == {"comment": "looks fine", "priority": 2}
 
@@ -93,7 +93,7 @@ class TestHistoryCoversEveryStateChange:
         """inputs are audit metadata only; the UDF's world (ctx) is untouched."""
         inst = eng.create_instance("Doc", ctx={"title": "t"}).instance
         eng.fire(inst.id, "submit", actor="alice", roles={"author"}, inputs={"comment": "x"})
-        from workflow_engine.instances.model import thaw
+        from task_engine.instances.model import thaw
 
         assert thaw(eng.get_instance(inst.id).ctx) == {"title": "t"}
 
@@ -183,7 +183,7 @@ class TestRetentionRedactsSnapshots:
         redacted = eng.redact_history(older_than_days=30)
         assert redacted == 2
 
-        from workflow_engine.instances.model import thaw
+        from task_engine.instances.model import thaw
 
         history = eng.get_history(inst.id)
         assert len(history) == 2, "redaction must never remove a row"
@@ -197,7 +197,7 @@ class TestRetentionRedactsSnapshots:
     def test_a_recent_snapshot_is_not_redacted(self, eng):
         inst = eng.create_instance("Doc").instance
         assert eng.redact_history(older_than_days=30) == 0
-        from workflow_engine.instances.model import thaw
+        from task_engine.instances.model import thaw
 
         assert thaw(eng.get_history(inst.id)[0].ctx) is not None
 

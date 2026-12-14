@@ -18,8 +18,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from workflow_engine import Config, Engine  # noqa: E402
-from workflow_engine.testing import FakeClock  # noqa: E402
+from task_engine import Config, Engine  # noqa: E402
+from task_engine.testing import FakeClock  # noqa: E402
 from examples.udfs import build_registry  # noqa: E402
 
 W = 76

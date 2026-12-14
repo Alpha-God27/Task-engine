@@ -6,7 +6,7 @@ from datetime import timedelta
 
 import pytest
 
-from workflow_engine.instances.model import thaw
+from task_engine.instances.model import thaw
 
 from tests.corner_cases.harness import (
     FakeClock,
@@ -23,8 +23,8 @@ class Test_8_1_HistoryIsProtected:
     def test_update_and_delete_on_history_are_blocked(self, db_adapter):
         """PER-08. On PostgreSQL this is the trigger plus (in production) the
         grants; on SQLite only the trigger exists, and it is not installed."""
-        from workflow_engine.db.errors import DatabaseError
-        from workflow_engine.db.migrations import migrate
+        from task_engine.db.errors import DatabaseError
+        from task_engine.db.migrations import migrate
 
         migrate(db_adapter)
         db_adapter.execute(
@@ -112,7 +112,7 @@ class Test_8_2_8_5_HistoryContent:
         assert rows[-1].trigger == "timer" and rows[-1].actor == "system"
 
     def test_failed_attempts_never_appear_in_history(self):
-        from workflow_engine.udf.errors import TransitionRejected
+        from task_engine.udf.errors import TransitionRejected
         from tests.corner_cases.harness import udf_library
 
         reg2 = udf_library()[0]
@@ -134,7 +134,7 @@ class Test_8_2_8_5_HistoryContent:
         assert len(eng.list_failed_attempts()) == 1
 
     def test_a_very_long_error_is_stored_safely(self):
-        from workflow_engine.udf.errors import TransitionRejected
+        from task_engine.udf.errors import TransitionRejected
         from tests.corner_cases.harness import udf_library
 
         reg2 = udf_library()[0]
@@ -192,7 +192,7 @@ class Test_8_3_Order:
 # ===========================================================================
 class Test_8_6_Indexes:
     def test_the_indexes_for_the_hot_queries_exist(self, db_adapter):
-        from workflow_engine.db.migrations import migrate
+        from task_engine.db.migrations import migrate
 
         migrate(db_adapter)
         if db_adapter.dialect == "sqlite":
@@ -217,7 +217,7 @@ class Test_8_6_Indexes:
 # ===========================================================================
 class Test_8_7_8_8_MigrationsAndRetention:
     def test_migrations_are_idempotent(self, db_adapter):
-        from workflow_engine.db.migrations import current, latest_revision, migrate
+        from task_engine.db.migrations import current, latest_revision, migrate
 
         migrate(db_adapter)
         first = current(db_adapter)
@@ -305,8 +305,8 @@ class Test_8_10_Utc:
     def test_a_naive_datetime_is_rejected_at_the_model(self):
         from datetime import datetime
 
-        from workflow_engine.instances.errors import InvalidInstance
-        from workflow_engine.instances.model import Instance
+        from task_engine.instances.errors import InvalidInstance
+        from task_engine.instances.model import Instance
 
         with pytest.raises(InvalidInstance):
             Instance(id="x", workflow="W", workflow_version=1, state="A",

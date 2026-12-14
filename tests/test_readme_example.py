@@ -17,12 +17,12 @@ from pathlib import Path
 
 import pytest
 
-from workflow_engine.engine import Engine
-from workflow_engine.schema import load_definition
-from workflow_engine.udf import UdfRegistry
-from workflow_engine.udf.registry import default_registry
-from workflow_engine.validation import publish
-from workflow_engine.versioning import DefinitionRef
+from task_engine.engine import Engine
+from task_engine.schema import load_definition
+from task_engine.udf import UdfRegistry
+from task_engine.udf.registry import default_registry
+from task_engine.validation import publish
+from task_engine.versioning import DefinitionRef
 
 README = Path(__file__).resolve().parent.parent / "README.md"
 
@@ -47,12 +47,12 @@ def test_quick_start_runs_verbatim():
 
 def test_the_quick_start_is_not_stale():
     """Guard against the snippet drifting away from the package."""
-    import workflow_engine
+    import task_engine
 
     code = _quick_start_code()
     for name in ("Engine", "Config", "UdfRegistry"):
         assert name in code, f"quick start no longer mentions {name}"
-        assert hasattr(workflow_engine, name), f"quick start uses {name}, which is gone"
+        assert hasattr(task_engine, name), f"quick start uses {name}, which is gone"
 
 
 DEF = {
@@ -141,7 +141,7 @@ def test_publish_accepts_a_udf_registry_directly(registry):
 
 
 def test_publish_still_accepts_a_validator_registry(registry):
-    from workflow_engine.validation import ValidatorRegistry
+    from task_engine.validation import ValidatorRegistry
 
     defn = load_definition(DEF)
     issues = publish(defn, registry=ValidatorRegistry(udfs=registry.udfs))

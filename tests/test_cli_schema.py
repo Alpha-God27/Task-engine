@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from workflow_engine.config import resolve_dsn
+from task_engine.config import resolve_dsn
 
 pytestmark = pytest.mark.postgres
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,7 +25,7 @@ def _dsn() -> str:
 
 def _run(*args: str, timeout: int = 180):
     return subprocess.run(
-        [sys.executable, "-m", "workflow_engine", *args],
+        [sys.executable, "-m", "task_engine", *args],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -35,8 +35,8 @@ def _run(*args: str, timeout: int = 180):
 
 
 def _admin():
-    from workflow_engine.db import create_db_adapter
-    from workflow_engine.db.config import DBConfig
+    from task_engine.db import create_db_adapter
+    from task_engine.db.config import DBConfig
 
     adapter = create_db_adapter(DBConfig.from_url(_dsn()))
     adapter.connect()
@@ -56,8 +56,8 @@ def schema():
 
 class TestSchemaPath:
     def test_migrate_check_and_engine_startup(self, schema):
-        from workflow_engine import Config, Engine
-        from workflow_engine.testing import fixed_registry
+        from task_engine import Config, Engine
+        from task_engine.testing import fixed_registry
 
         dsn = _dsn()
         migrated = _run("migrate", "--dsn", dsn, "--schema", schema)
@@ -74,8 +74,8 @@ class TestSchemaPath:
         engine.close()
 
     def test_an_unmigrated_schema_fails_the_startup_check(self, schema):
-        from workflow_engine import Config, Engine, SchemaVersionError
-        from workflow_engine.testing import fixed_registry
+        from task_engine import Config, Engine, SchemaVersionError
+        from task_engine.testing import fixed_registry
 
         admin = _admin()
         try:
@@ -109,8 +109,8 @@ class TestSchemaPath:
             admin.disconnect()
 
     def test_two_schemas_do_not_see_each_other(self, schema):
-        from workflow_engine import Config, Engine
-        from workflow_engine.testing import fixed_registry, make_definition
+        from task_engine import Config, Engine
+        from task_engine.testing import fixed_registry, make_definition
 
         other = f"wf_other_{uuid.uuid4().hex[:8]}"
         dsn = _dsn()
@@ -144,7 +144,7 @@ class TestSchemaPath:
         dsn = _dsn()
         processes = [
             subprocess.Popen(
-                [sys.executable, "-m", "workflow_engine", "migrate",
+                [sys.executable, "-m", "task_engine", "migrate",
                  "--dsn", dsn, "--schema", schema],
                 cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                 text=True, env={**os.environ},

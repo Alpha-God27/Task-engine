@@ -15,8 +15,8 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from workflow_engine import Config, Engine, TerminalInstanceState, TransitionRejected  # noqa: E402
-from workflow_engine.testing import FakeClock  # noqa: E402
+from task_engine import Config, Engine, TerminalInstanceState, TransitionRejected  # noqa: E402
+from task_engine.testing import FakeClock  # noqa: E402
 
 
 @pytest.fixture

@@ -21,7 +21,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from workflow_engine import Config, Engine  # noqa: E402
+from task_engine import Config, Engine  # noqa: E402
 
 
 @pytest.fixture
@@ -84,7 +84,7 @@ class TestThreeLevels:
 
     def test_a_low_resume_score_is_rejected_by_the_udf(self, engine):
         """The UDF, not the engine, enforces the threshold."""
-        from workflow_engine import TransitionRejected
+        from task_engine import TransitionRejected
 
         _, app, _ = _recruit(engine, resume_score=10)
         with pytest.raises(TransitionRejected):

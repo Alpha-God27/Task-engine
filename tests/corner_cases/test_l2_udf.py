@@ -7,13 +7,13 @@ from __future__ import annotations
 
 import pytest
 
-from workflow_engine.udf import UdfRegistry
-from workflow_engine.udf.errors import (
+from task_engine.udf import UdfRegistry
+from task_engine.udf.errors import (
     TransitionRejected,
     UdfRegistrationError,
 )
-from workflow_engine.udf.handle import EngineHandle
-from workflow_engine.udf.registry import UdfInfo
+from task_engine.udf.handle import EngineHandle
+from task_engine.udf.registry import UdfInfo
 
 from tests.corner_cases.harness import (
     build_engine,
@@ -121,7 +121,7 @@ class Test_2_3_2_4_Exceptions:
         with pytest.raises(TransitionRejected):
             eng.fire(inst.id, "go", actor="a", roles={"user"})
 
-        from workflow_engine.instances.model import thaw
+        from task_engine.instances.model import thaw
 
         stored = thaw(eng.get_instance(inst.id).ctx)
         assert "leaked" not in stored, "the failed UDF's ctx write must not persist"
@@ -152,7 +152,7 @@ class Test_2_5_CtxValidation:
         eng, inst, _ = seeded("mutate_nan")
         result = eng.fire(inst.id, "go", actor="a", roles={"user"})
         assert result.to_state == "End"
-        from workflow_engine.instances.model import thaw
+        from task_engine.instances.model import thaw
 
         stored = thaw(eng.get_instance(inst.id).ctx)
         assert stored["nan"] != stored["nan"]           # nan is never equal to itself
@@ -175,7 +175,7 @@ class Test_2_5_CtxValidation:
         except Exception as exc:                       # noqa: BLE001 - accepying either
             assert "bytes" in str(exc) or "size" in str(exc).lower()
             return
-        from workflow_engine.instances.model import thaw
+        from task_engine.instances.model import thaw
 
         assert len(thaw(eng.get_instance(inst.id).ctx)["big"]) == 200_000
 
@@ -291,7 +291,7 @@ class Test_2_8_HandleSurface:
         # Rebuild a handle directly: only the public methods, and no internals.
         UdfInfo(name="x", func=lambda c, e: "End", module="m", qualname="q",
                        params=("ctx", "engine"))
-        from workflow_engine.udf.handle import UdfCall
+        from task_engine.udf.handle import UdfCall
 
         call = UdfCall(instance_id="i", workflow="W", workflow_version=1,
                        from_state="A", state_entry="e", udf_name="x",
@@ -379,9 +379,9 @@ class Test_2_10_2_11_LiveChecks:
         return eng, inst
 
     def test_missing_udf_for_a_live_instance_fails_the_check(self):
-        from workflow_engine.instances.live import LiveInstances
-        from workflow_engine.udf.errors import MissingUdfError
-        from workflow_engine.udf.usage import verify_live_udfs
+        from task_engine.instances.live import LiveInstances
+        from task_engine.udf.errors import MissingUdfError
+        from task_engine.udf.usage import verify_live_udfs
 
         eng, inst = self._engine_with_live()
         empty = UdfRegistry()
@@ -391,13 +391,13 @@ class Test_2_10_2_11_LiveChecks:
             verify_live_udfs(empty, live, also_check=live.also_check())
 
     def test_only_terminal_instances_pass_the_check(self):
-        from workflow_engine.instances.live import LiveInstances
+        from task_engine.instances.live import LiveInstances
 
         eng, inst = self._engine_with_live()
         eng.fire(inst.id, "go", actor="a", roles={"user"})     # -> Mid
         from dataclasses import replace
 
-        from workflow_engine.instances.model import thaw
+        from task_engine.instances.model import thaw
 
         cur = eng.get_instance(inst.id)
         with eng.store.transaction() as tx:
@@ -415,8 +415,8 @@ class Test_2_10_2_11_LiveChecks:
     def test_report_lists_only_live_instances(self):
         from dataclasses import replace
 
-        from workflow_engine.instances.live import LiveInstances
-        from workflow_engine.instances.model import thaw
+        from task_engine.instances.live import LiveInstances
+        from task_engine.instances.model import thaw
 
         eng, inst = self._engine_with_live()
         # a second instance driven all the way to the end state

@@ -5,20 +5,20 @@ The canonical specification tests for VAL-01 to VAL-20 are in tests/test_tasks_s
 
 import pytest
 
-from workflow_engine.schema import (
+from task_engine.schema import (
     DefinitionError,
     State,
     Transition,
     WorkflowDefinition,
 )
-from workflow_engine.validation import (
+from task_engine.validation import (
     Issue,
     ValidatorRegistry,
     ensure_valid,
     only_errors,
     only_warnings,
 )
-from workflow_engine.validation.bundle import _prefix
+from task_engine.validation.bundle import _prefix
 
 
 class TestValidationPackageInternals:

@@ -15,8 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT))
 
-from workflow_engine.schema import load_definition  # noqa: E402
-from workflow_engine.viz import (  # noqa: E402
+from task_engine.schema import load_definition  # noqa: E402
+from task_engine.viz import (  # noqa: E402
     build_graph,
     build_hierarchy,
     hierarchy_to_dot,

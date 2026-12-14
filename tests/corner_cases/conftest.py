@@ -11,10 +11,10 @@ from __future__ import annotations
 
 import pytest
 
-from workflow_engine.db import create_db_adapter
-from workflow_engine.db.errors import DriverNotInstalledError
-from workflow_engine.db.migrations import reset
-from workflow_engine.db.settings import load_settings
+from task_engine.db import create_db_adapter
+from task_engine.db.errors import DriverNotInstalledError
+from task_engine.db.migrations import reset
+from task_engine.db.settings import load_settings
 
 
 def _postgres_available() -> tuple[bool, str]:
@@ -54,8 +54,8 @@ def db_adapter(tmp_path):
             adapter.disconnect()
         return
 
-    from workflow_engine.db.config import DBConfig
-    from workflow_engine.db.migrations import migrate
+    from task_engine.db.config import DBConfig
+    from task_engine.db.migrations import migrate
 
     path = tmp_path / "level.db"
     adapter = create_db_adapter(DBConfig(driver="sqlite", database=str(path)))
@@ -70,8 +70,8 @@ def db_adapter(tmp_path):
 @pytest.fixture
 def db_stores(db_adapter):
     """(adapter, instance_store, timer_store) over the same real database."""
-    from workflow_engine.instances.postgres import PostgresInstanceStore
-    from workflow_engine.instances.postgres_timers import PostgresTimerStore
+    from task_engine.instances.postgres import PostgresInstanceStore
+    from task_engine.instances.postgres_timers import PostgresTimerStore
 
     return db_adapter, PostgresInstanceStore(db_adapter), PostgresTimerStore(db_adapter)
 
@@ -79,14 +79,14 @@ def db_stores(db_adapter):
 @pytest.fixture
 def db_engine(db_adapter):
     """An Engine backed by the real database, with the corner-case UDF library."""
-    from workflow_engine.engine import Engine
-    from workflow_engine.schema import load_definition
-    from workflow_engine.versioning.postgres import PostgresDefinitionStore
+    from task_engine.engine import Engine
+    from task_engine.schema import load_definition
+    from task_engine.versioning.postgres import PostgresDefinitionStore
 
     from tests.corner_cases.harness import FakeClock, udf_library
 
-    from workflow_engine.instances.postgres import PostgresInstanceStore
-    from workflow_engine.instances.postgres_timers import PostgresTimerStore
+    from task_engine.instances.postgres import PostgresInstanceStore
+    from task_engine.instances.postgres_timers import PostgresTimerStore
 
     reg, seen = udf_library()
     engine = Engine.build(

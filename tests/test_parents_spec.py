@@ -8,21 +8,21 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from workflow_engine.instances import (
+from task_engine.instances import (
     InMemoryInstanceStore,
     InstanceService,
     TransitionService,
 )
-from workflow_engine.instances.children import (
+from task_engine.instances.children import (
     aggregate_of,
     all_outcome,
     any_outcome,
     count_outcome,
     transfer_child,
 )
-from workflow_engine.schema import load_definition
-from workflow_engine.udf.registry import UdfRegistry
-from workflow_engine.versioning import DefinitionRef, DefinitionService, InMemoryDefinitionStore
+from task_engine.schema import load_definition
+from task_engine.udf.registry import UdfRegistry
+from task_engine.versioning import DefinitionRef, DefinitionService, InMemoryDefinitionStore
 
 INTERVIEW = {
     "name": "InterviewRound",
@@ -250,7 +250,7 @@ class TestCreateChildFromUdf:
 
     def test_par_04_the_backend_refuses_an_undeclared_relation(self):
         """PAR-02/DEF-07: the backend's own guard, independent of InstanceService."""
-        from workflow_engine.instances.children import EngineBackend
+        from task_engine.instances.children import EngineBackend
 
         store, insts, trs, _, _ = build()
         app = insts.create_instance("Application").instance
@@ -259,7 +259,7 @@ class TestCreateChildFromUdf:
             backend.create_child(app.id, "nope", {}, None)
 
     def test_par_04_the_backend_maps_relation_to_the_child_workflow(self):
-        from workflow_engine.instances.children import EngineBackend
+        from task_engine.instances.children import EngineBackend
 
         store, insts, trs, _, _ = build()
         app = insts.create_instance("Application").instance
@@ -353,7 +353,7 @@ class TestAggregate:
         kids = insts.get_children(app.id, "interview")
         assert len(kids) == 3
 
-        refs = [__import__("workflow_engine.instances.children", fromlist=["child_ref"]).child_ref(
+        refs = [__import__("task_engine.instances.children", fromlist=["child_ref"]).child_ref(
             k, insts.definition_for(k)) for k in kids]
         agg = aggregate_of(refs)
         assert agg.total == 3 and agg.active == 3 and agg.terminal == 0
@@ -367,15 +367,15 @@ class TestAggregate:
             "InterviewRound", parent_id=app.id, relation="interview"
         ).instance
         trs.fire(rnd.id, "submit", actor="i", roles={"interviewer"}, )
-        refs = [__import__("workflow_engine.instances.children", fromlist=["child_ref"]).child_ref(
+        refs = [__import__("task_engine.instances.children", fromlist=["child_ref"]).child_ref(
             k, insts.definition_for(k)) for k in insts.get_children(app.id, "interview")]
         agg = aggregate_of(refs)
         assert agg.total == 1 and agg.terminal == 1 and agg.active == 0
         assert agg.outcome_count("passed") == 1
 
     def test_par_07_joins_read_outcome_not_state_name(self):
-        from workflow_engine.instances.children import child_ref
-        from workflow_engine.instances.model import Instance
+        from task_engine.instances.children import child_ref
+        from task_engine.instances.model import Instance
 
         now = datetime(2026, 1, 1, tzinfo=timezone.utc)
 
@@ -537,7 +537,7 @@ class TestActOnChildren:
         assert store.get_instance(rnd.id).state == "Passed"
 
     def test_par_10_fire_child_refuses_a_child_of_another_parent(self):
-        from workflow_engine.instances.children import EngineBackend
+        from task_engine.instances.children import EngineBackend
 
         store, insts, trs, _, _ = build()
         a = insts.create_instance("Application").instance
@@ -606,7 +606,7 @@ class TestJoinOnce:
         assert state_after_first == "Hired"
 
         # a duplicate delivery of the same child change must not move the parent again
-        from workflow_engine.instances.parents import fire_parent_transitions
+        from task_engine.instances.parents import fire_parent_transitions
 
         with store.transaction() as tx:
             fired = fire_parent_transitions(

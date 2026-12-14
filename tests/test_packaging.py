@@ -3,7 +3,7 @@
 This does what a user does — build the wheel, install it into a throwaway venv,
 import it — because every packaging bug so far was invisible from inside the
 repo's own test run. The wheel used to install six generic top-level packages
-(`db`, `schema`, `udf`, ...) and had no `workflow_engine` module at all.
+(`db`, `schema`, `udf`, ...) and had no `task_engine` module at all.
 
 Marked `slow` and skipped unless PACKAGING_TEST=1: it builds a wheel and creates
 a venv, which is minutes, not milliseconds. CI runs it explicitly.
@@ -66,15 +66,15 @@ def host_env(wheel):
 
 # ===========================================================================
 class TestWheelContents:
-    def test_only_the_workflow_engine_package_is_installed(self, wheel):
+    def test_only_the_task_engine_package_is_installed(self, wheel):
         """No `db/`, no `schema/`: the wheel must not collide with a host app."""
         with zipfile.ZipFile(wheel) as zf:
             names = zf.namelist()
         top = {
             n.split("/")[0] for n in names
-            if "/" in n and not n.startswith("workflow_engine-")
+            if "/" in n and not n.startswith("task_engine-")
         }
-        top.discard("workflow_engine")
+        top.discard("task_engine")
         stray = {t for t in top if not t.endswith((".dist-info", ".data"))}
         assert stray == set(), f"wheel installs unexpected top-level packages: {stray}"
 
@@ -82,10 +82,10 @@ class TestWheelContents:
         with zipfile.ZipFile(wheel) as zf:
             names = set(zf.namelist())
         for path in (
-            "workflow_engine/schema/workflow_definition.schema.json",
-            "workflow_engine/migrations/env.py",
-            "workflow_engine/alembic.ini",
-            "workflow_engine/grants.sql",
+            "task_engine/schema/workflow_definition.schema.json",
+            "task_engine/migrations/env.py",
+            "task_engine/alembic.ini",
+            "task_engine/grants.sql",
         ):
             assert path in names, f"wheel is missing {path}"
         versions = [n for n in names if "/migrations/versions/" in n and n.endswith(".py")]
@@ -101,16 +101,16 @@ class TestWheelContents:
         with zipfile.ZipFile(wheel) as zf:
             names = set(zf.namelist())
         for module in (
-            "workflow_engine/__init__.py",
-            "workflow_engine/engine.py",
-            "workflow_engine/config.py",
-            "workflow_engine/cli.py",
-            "workflow_engine/api.py",
-            "workflow_engine/viz.py",
-            "workflow_engine/http.py",
-            "workflow_engine/py.typed",
-            "workflow_engine/testing/__init__.py",
-            "workflow_engine/testing/pytest_plugin.py",
+            "task_engine/__init__.py",
+            "task_engine/engine.py",
+            "task_engine/config.py",
+            "task_engine/cli.py",
+            "task_engine/api.py",
+            "task_engine/viz.py",
+            "task_engine/http.py",
+            "task_engine/py.typed",
+            "task_engine/testing/__init__.py",
+            "task_engine/testing/pytest_plugin.py",
         ):
             assert module in names, f"wheel is missing {module}"
 
@@ -119,7 +119,7 @@ class TestWheelContents:
 class TestInstalledLibrary:
     def test_the_public_surface_imports(self, host_env):
         out = run([host_env["py"], "-c", (
-            "import workflow_engine as w\n"
+            "import task_engine as w\n"
             "print(w.__version__, w.SCHEMA_VERSION, w.Engine.__name__, w.Config.__name__)\n"
         )])
         assert out.split()[2] == "Engine"
@@ -127,7 +127,7 @@ class TestInstalledLibrary:
     def test_a_core_install_does_not_import_psycopg(self, host_env):
         """The core extra must stay driver-free."""
         out = run([host_env["py"], "-c", (
-            "import sys, workflow_engine\n"
+            "import sys, task_engine\n"
             "print('psycopg' in sys.modules)\n"
         )])
         assert out.strip() == "False"
@@ -141,7 +141,7 @@ class TestInstalledLibrary:
 
     def test_an_engine_runs_a_workflow(self, host_env):
         out = run([host_env["py"], "-c", (
-            "from workflow_engine import Engine, Config, UdfRegistry\n"
+            "from task_engine import Engine, Config, UdfRegistry\n"
             "reg = UdfRegistry(); reg.register('go')(lambda ctx, e: 'Done')\n"
             "eng = Engine(Config(registry=reg))\n"
             "eng.deploy({'name':'T','version':1,"
@@ -157,7 +157,7 @@ class TestInstalledLibrary:
 
     def test_the_console_script_is_installed(self, host_env):
         bin_dir = host_env["venv"] / ("Scripts" if os.name == "nt" else "bin")
-        cli = bin_dir / ("workflow-engine.exe" if os.name == "nt" else "workflow-engine")
+        cli = bin_dir / ("task-engine.exe" if os.name == "nt" else "task-engine")
         assert cli.exists(), f"console script missing at {cli}"
         out = run([cli, "--help"])
         assert "migrate" in out and "scheduler" in out
@@ -166,7 +166,7 @@ class TestInstalledLibrary:
         """Migrating needs alembic; the error must name it, not traceback vaguely."""
         result = subprocess.run(
             [str(host_env["py"]), "-c",
-             "from workflow_engine.db.migrations import latest_revision; latest_revision()"],
+             "from task_engine.db.migrations import latest_revision; latest_revision()"],
             capture_output=True, text=True, timeout=60,
         )
         assert result.returncode != 0

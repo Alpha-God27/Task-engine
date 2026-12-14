@@ -6,10 +6,10 @@ import logging
 
 import pytest
 
-from workflow_engine import Engine, NotAuthorized, UdfRegistry
-from workflow_engine.testing import FakeClock, fixed_registry, make_definition
+from task_engine import Engine, NotAuthorized, UdfRegistry
+from task_engine.testing import FakeClock, fixed_registry, make_definition
 
-LOGGER = "workflow_engine.fire"
+LOGGER = "task_engine.fire"
 
 
 def _records(caplog):
@@ -17,7 +17,7 @@ def _records(caplog):
 
 
 def _payload(record):
-    return record.workflow_engine
+    return record.task_engine
 
 
 class TestFireLogs:

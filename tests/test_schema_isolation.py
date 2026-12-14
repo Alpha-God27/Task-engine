@@ -22,7 +22,7 @@ import uuid
 
 import pytest
 
-from workflow_engine.config import resolve_dsn
+from task_engine.config import resolve_dsn
 
 pytestmark = pytest.mark.postgres
 
@@ -39,8 +39,8 @@ def isolated_db():
     """A database of this module's own, so `public` is ours to assert about."""
     from urllib.parse import urlparse
 
-    from workflow_engine.db import create_db_adapter
-    from workflow_engine.db.config import DBConfig
+    from task_engine.db import create_db_adapter
+    from task_engine.db.config import DBConfig
 
     admin = create_db_adapter(DBConfig.from_url(_admin_dsn()))
     admin.connect()
@@ -91,8 +91,8 @@ def clean_schemas(isolated_db):
     Nothing here touches another suite's tables, because there is no other suite
     in this database.
     """
-    from workflow_engine.db import create_db_adapter
-    from workflow_engine.db.config import DBConfig
+    from task_engine.db import create_db_adapter
+    from task_engine.db.config import DBConfig
 
     names = ("wf_iso_a", "wf_iso_b")
     adapter = create_db_adapter(DBConfig.from_url(isolated_db))
@@ -125,9 +125,9 @@ def _where(adapter, table: str) -> list[str]:
 
 class TestSchemaIsolation:
     def test_migrate_puts_every_table_in_the_named_schema(self, clean_schemas):
-        from workflow_engine.db import create_db_adapter
-        from workflow_engine.db.config import DBConfig
-        from workflow_engine.db.migrations import migrate
+        from task_engine.db import create_db_adapter
+        from task_engine.db.config import DBConfig
+        from task_engine.db.migrations import migrate
 
         adapter = create_db_adapter(DBConfig.from_url(_dsn(), schema="wf_iso_a"))
         adapter.connect()
@@ -145,9 +145,9 @@ class TestSchemaIsolation:
             adapter.disconnect()
 
     def test_the_host_tables_in_public_are_untouched(self, clean_schemas):
-        from workflow_engine.db import create_db_adapter
-        from workflow_engine.db.config import DBConfig
-        from workflow_engine.db.migrations import migrate
+        from task_engine.db import create_db_adapter
+        from task_engine.db.config import DBConfig
+        from task_engine.db.migrations import migrate
 
         adapter = create_db_adapter(DBConfig.from_url(_dsn(), schema="wf_iso_a"))
         adapter.connect()
@@ -160,11 +160,11 @@ class TestSchemaIsolation:
             adapter.disconnect()
 
     def test_an_engine_runs_inside_the_schema(self, clean_schemas):
-        from workflow_engine import Config, Engine
-        from workflow_engine.db import create_db_adapter
-        from workflow_engine.db.config import DBConfig
-        from workflow_engine.db.migrations import migrate
-        from workflow_engine.testing import fixed_registry, make_definition
+        from task_engine import Config, Engine
+        from task_engine.db import create_db_adapter
+        from task_engine.db.config import DBConfig
+        from task_engine.db.migrations import migrate
+        from task_engine.testing import fixed_registry, make_definition
 
         adapter = create_db_adapter(DBConfig.from_url(_dsn(), schema="wf_iso_a"))
         adapter.connect()
@@ -184,11 +184,11 @@ class TestSchemaIsolation:
 
     def test_two_schemas_do_not_see_each_other(self, clean_schemas):
         """The point of the whole thing: two deployments, one database."""
-        from workflow_engine import Config, Engine
-        from workflow_engine.db import create_db_adapter
-        from workflow_engine.db.config import DBConfig
-        from workflow_engine.db.migrations import migrate
-        from workflow_engine.testing import fixed_registry, make_definition
+        from task_engine import Config, Engine
+        from task_engine.db import create_db_adapter
+        from task_engine.db.config import DBConfig
+        from task_engine.db.migrations import migrate
+        from task_engine.testing import fixed_registry, make_definition
 
         for name in clean_schemas:
             adapter = create_db_adapter(DBConfig.from_url(_dsn(), schema=name))
@@ -211,10 +211,10 @@ class TestSchemaIsolation:
 
     def test_the_version_check_reads_the_right_schema(self, clean_schemas):
         """`current()` must read alembic_version from the schema, not public."""
-        from workflow_engine import SCHEMA_VERSION
-        from workflow_engine.db import create_db_adapter
-        from workflow_engine.db.config import DBConfig
-        from workflow_engine.db.migrations import check_schema_version, current, migrate
+        from task_engine import SCHEMA_VERSION
+        from task_engine.db import create_db_adapter
+        from task_engine.db.config import DBConfig
+        from task_engine.db.migrations import check_schema_version, current, migrate
 
         adapter = create_db_adapter(DBConfig.from_url(_dsn(), schema="wf_iso_b"))
         adapter.connect()

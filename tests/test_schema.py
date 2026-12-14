@@ -7,8 +7,8 @@ import json
 from pathlib import Path
 import pytest
 
-from workflow_engine.schema.cli import main as cli_main
-from workflow_engine.schema.json_serializer import (
+from task_engine.schema.cli import main as cli_main
+from task_engine.schema.json_serializer import (
     SCHEMA_FILE_PATH,
     DefinitionError,
     get_workflow_schema,

@@ -1,7 +1,7 @@
 import pytest
 
-from workflow_engine.versioning.contract import StoreContract
-from workflow_engine.versioning.memory import InMemoryDefinitionStore
+from task_engine.versioning.contract import StoreContract
+from task_engine.versioning.memory import InMemoryDefinitionStore
 
 
 class TestInMemoryDefinitionStore(StoreContract):

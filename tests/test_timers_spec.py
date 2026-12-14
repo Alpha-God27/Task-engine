@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from workflow_engine.instances import (
+from task_engine.instances import (
     InMemoryInstanceStore,
     InMemoryTimerStore,
     InstanceService,
@@ -17,12 +17,12 @@ from workflow_engine.instances import (
     backoff_delay,
     parse_duration,
 )
-from workflow_engine.instances.durations import DurationError
-from workflow_engine.instances.timer_rules import is_stale, timers_for_state
-from workflow_engine.schema import load_definition
-from workflow_engine.udf.errors import Reject
-from workflow_engine.udf.registry import UdfRegistry
-from workflow_engine.versioning import DefinitionRef, DefinitionService, InMemoryDefinitionStore
+from task_engine.instances.durations import DurationError
+from task_engine.instances.timer_rules import is_stale, timers_for_state
+from task_engine.schema import load_definition
+from task_engine.udf.errors import Reject
+from task_engine.udf.registry import UdfRegistry
+from task_engine.versioning import DefinitionRef, DefinitionService, InMemoryDefinitionStore
 
 T0 = datetime(2026, 1, 1, 9, 0, tzinfo=timezone.utc)
 
@@ -359,7 +359,7 @@ class TestSchedulerEdges:
     def test_a_timer_for_a_missing_instance_is_closed_out(self):
         store, timers, insts, trs, sched, clock = build()
         insts.create_instance("Timed").instance
-        from workflow_engine.instances.timers import Timer
+        from task_engine.instances.timers import Timer
 
         ghost = Timer(
             id="ghost-1", instance_id="does-not-exist", workflow="Timed",

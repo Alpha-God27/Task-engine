@@ -2,11 +2,11 @@
 
 Level 9's lesson (B1 slipped through because nothing ran the documented entry
 point end to end) applies to the whole surface. Every documented command below is
-invoked through the INSTALLED console entry point — `python -m workflow_engine` —
+invoked through the INSTALLED console entry point — `python -m task_engine` —
 in a real subprocess, and asserted on its exit code and output. That is exactly
-what `pip install` + `workflow-engine ...` would run.
+what `pip install` + `task-engine ...` would run.
 
-`main.py` used to be the host-side CLI; it is now `workflow_engine.cli`, so these
+`main.py` used to be the host-side CLI; it is now `task_engine.cli`, so these
 tests exercise the shipped command rather than a repo-local script.
 """
 
@@ -33,7 +33,7 @@ def run_cli(*args: str, env: dict[str, str] | None = None, cwd: Path | None = No
     """
     full_env = {**os.environ, "PYTHONPATH": str(ROOT), **(env or {})}
     return subprocess.run(
-        [sys.executable, "-m", "workflow_engine", *args],
+        [sys.executable, "-m", "task_engine", *args],
         cwd=cwd or ROOT,
         capture_output=True,
         text=True,
@@ -50,7 +50,7 @@ def _isolated_cwd(tmp_path: Path) -> Path:
     through to the file. A temp .env holding an unrelated key makes the first
     candidate win.
     """
-    (tmp_path / ".env").write_text("WORKFLOW_WORKER_ID=cli-test\n", encoding="utf-8")
+    (tmp_path / ".env").write_text("TASK_WORKER_ID=cli-test\n", encoding="utf-8")
     return tmp_path
 
 
@@ -117,20 +117,20 @@ class TestDefinitionCommands:
 # ===========================================================================
 class TestDatabaseCommands:
     def test_migrate_commands_refuse_to_run_without_a_database(self, tmp_path):
-        result = run_cli("migrate", env={"DATABASE_URL": "", "WORKFLOW_DATABASE_URL": ""},
+        result = run_cli("migrate", env={"DATABASE_URL": "", "TASK_DATABASE_URL": ""},
                          cwd=_isolated_cwd(tmp_path))
         assert result.returncode == 1
         assert "No database configured" in result.stderr
 
     def test_migrate_creates_the_schema(self, tmp_path):
-        from workflow_engine import SCHEMA_VERSION
+        from task_engine import SCHEMA_VERSION
 
         result = run_cli("migrate", "--dsn", _sqlite_url(tmp_path))
         assert result.returncode == 0, result.stderr
         assert "after" in result.stdout and SCHEMA_VERSION in result.stdout
 
     def test_migrate_is_idempotent(self, tmp_path):
-        from workflow_engine import SCHEMA_VERSION
+        from task_engine import SCHEMA_VERSION
 
         url = _sqlite_url(tmp_path)
         first = run_cli("migrate", "--dsn", url)
@@ -140,7 +140,7 @@ class TestDatabaseCommands:
         assert f"{SCHEMA_VERSION} -> {SCHEMA_VERSION}" in second.stdout
 
     def test_reset_recreates_the_schema(self, tmp_path):
-        from workflow_engine import SCHEMA_VERSION
+        from task_engine import SCHEMA_VERSION
 
         url = _sqlite_url(tmp_path)
         assert run_cli("migrate", "--dsn", url).returncode == 0
@@ -159,7 +159,7 @@ class TestDatabaseCommands:
 
     def test_check_reports_no_database_cleanly(self, tmp_path):
         """T-05: a health check with no database must fail, not pass silently."""
-        result = run_cli("check", env={"DATABASE_URL": "", "WORKFLOW_DATABASE_URL": ""},
+        result = run_cli("check", env={"DATABASE_URL": "", "TASK_DATABASE_URL": ""},
                          cwd=_isolated_cwd(tmp_path))
         assert result.returncode == 2, result.stderr
         assert "no database configured" in result.stderr.lower()
@@ -167,7 +167,7 @@ class TestDatabaseCommands:
     def test_check_allow_memory_is_an_explicit_opt_in(self, tmp_path):
         result = run_cli(
             "check", "--allow-memory",
-            env={"DATABASE_URL": "", "WORKFLOW_DATABASE_URL": ""},
+            env={"DATABASE_URL": "", "TASK_DATABASE_URL": ""},
             cwd=_isolated_cwd(tmp_path),
         )
         assert result.returncode == 0, result.stderr
@@ -197,7 +197,7 @@ class TestDatabaseCommands:
 class TestLibraryImport:
     def test_the_public_surface_imports(self):
         code = (
-            "import workflow_engine as w\n"
+            "import task_engine as w\n"
             "assert w.__version__\n"
             "assert w.Engine and w.Config and w.register_udf\n"
             "assert w.SCHEMA_VERSION\n"
@@ -220,7 +220,7 @@ class TestLibraryImport:
         """
         code = (
             "import sys\n"
-            "import workflow_engine\n"
+            "import task_engine\n"
             "bad = [m for m in ('psycopg', 'sqlalchemy', 'alembic') if m in sys.modules]\n"
             "print('loaded', bad)\n"
         )
@@ -237,7 +237,7 @@ class TestLibraryImport:
     def test_the_core_package_is_light(self):
         """API-01: no psycopg/jsonschema-at-import cost for a caller who only
         wants to build an engine in memory."""
-        code = "import workflow_engine; print('ok')"
+        code = "import task_engine; print('ok')"
         result = subprocess.run(
             [sys.executable, "-c", code],
             cwd=ROOT, capture_output=True, text=True, timeout=60,

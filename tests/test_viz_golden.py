@@ -21,8 +21,8 @@ from pathlib import Path
 
 import pytest
 
-from workflow_engine.schema import load_definition
-from workflow_engine.viz import (
+from task_engine.schema import load_definition
+from task_engine.viz import (
     build_graph,
     build_hierarchy,
     hierarchy_to_mermaid,
@@ -101,7 +101,7 @@ def test_hierarchy_matches_golden():
     def resolve(name: str):
         return by_name[name]
 
-    from workflow_engine.viz import hierarchy_to_dot
+    from task_engine.viz import hierarchy_to_dot
 
     for root_name in HIERARCHIES:
         tree = build_hierarchy(root_name, resolve=resolve)

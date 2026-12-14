@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from workflow_engine.instances.errors import (
+from task_engine.instances.errors import (
     CtxNotSerializable,
     CtxTooLarge,
     InvalidContext,
@@ -14,7 +14,7 @@ from workflow_engine.instances.errors import (
     ParentNotActive,
     TerminalInstanceState,
 )
-from workflow_engine.instances.model import DEFAULT_MAX_CTX_BYTES, thaw
+from task_engine.instances.model import DEFAULT_MAX_CTX_BYTES, thaw
 
 from tests.corner_cases.harness import (
     FakeClock,
@@ -253,7 +253,7 @@ class Test_4_5_4_6_Parents:
     def test_missing_parent(self):
         eng = build_engine(reg_all(ok="End"))
         eng.deploy(PARENT, KID)
-        from workflow_engine.instances.errors import InstanceNotFound
+        from task_engine.instances.errors import InstanceNotFound
 
         with pytest.raises((InstanceNotFound, InvalidRelation)):
             eng.create_instance("Kid", parent_id="ghost", relation="kid")
@@ -361,7 +361,7 @@ class Test_4_10_4_12_Pagination:
 class Test_4_13_LongHistory:
     def test_10k_history_rows_come_back_in_sequence_order(self):
         """A self-loop UDF lets one instance accumulate many rows cheaply."""
-        from workflow_engine.udf import UdfRegistry
+        from task_engine.udf import UdfRegistry
 
         reg = UdfRegistry()
         reg.register("loop")(lambda ctx, e: "A")

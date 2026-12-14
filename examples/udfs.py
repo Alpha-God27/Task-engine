@@ -8,8 +8,8 @@ would. Raising refuses the transition and leaves the state unchanged (UDF-03).
 
 from __future__ import annotations
 
-from workflow_engine.udf import register_udf
-from workflow_engine.udf.errors import Reject
+from task_engine.udf import register_udf
+from task_engine.udf.errors import Reject
 
 
 # ---------------------------------------------------------------------------
@@ -407,8 +407,8 @@ def build_registry():
     registry; copying the functions into a fresh one keeps an engine built this
     way independent of that shared global.
     """
-    from workflow_engine.udf import UdfRegistry
-    from workflow_engine.udf.registry import default_registry
+    from task_engine.udf import UdfRegistry
+    from task_engine.udf.registry import default_registry
 
     registry = UdfRegistry()
     for name in EXAMPLE_UDF_NAMES:
