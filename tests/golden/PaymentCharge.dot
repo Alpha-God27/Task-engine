@@ -1,0 +1,17 @@
+digraph "PaymentCharge" {
+    rankdir=LR;
+    node [shape=box, style="rounded,filled", fillcolor="#f4f4f5", fontname="Helvetica"];
+    edge [fontname="Helvetica", fontsize=10];
+    "Queued" shape=circle fillcolor="#d1fae5";
+    "Processing";
+    "AwaitingIssuer";
+    "Succeeded" shape=doublecircle label="Succeeded (succeeded)";
+    "Failed" shape=doublecircle label="Failed (failed)";
+    "Queued" -> "Processing" [style=solid label="start [payment_service]"];
+    "Processing" -> "AwaitingIssuer" [style=dotted label="attempt / evaluate_attempt_result"];
+    "Processing" -> "Succeeded" [style=dotted label="attempt / evaluate_attempt_result"];
+    "Processing" -> "Failed" [style=dotted label="attempt / evaluate_attempt_result"];
+    "AwaitingIssuer" -> "AwaitingIssuer" [style=dotted label="attempt / evaluate_attempt_result"];
+    "AwaitingIssuer" -> "Succeeded" [style=dotted label="attempt / evaluate_attempt_result"];
+    "AwaitingIssuer" -> "Failed" [style=dotted label="attempt / evaluate_attempt_result"];
+}

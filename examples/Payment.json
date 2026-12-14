@@ -1,0 +1,116 @@
+{
+  "name": "Payment",
+  "version": 1,
+  "relations": {
+    "charge": "PaymentCharge"
+  },
+  "states": [
+    {
+      "name": "Initiated",
+      "is_start_state": true,
+      "is_end_state": false,
+      "label": "Payment Initiated",
+      "stage": "start"
+    },
+    {
+      "name": "Authorized",
+      "is_start_state": false,
+      "is_end_state": false,
+      "label": "Funds Authorized",
+      "stage": "authorization"
+    },
+    {
+      "name": "Charging",
+      "is_start_state": false,
+      "is_end_state": false,
+      "label": "Charge In Progress",
+      "stage": "charging"
+    },
+    {
+      "name": "Captured",
+      "is_start_state": false,
+      "is_end_state": false,
+      "label": "Funds Captured",
+      "stage": "settlement"
+    },
+    {
+      "name": "Refunded",
+      "is_start_state": false,
+      "is_end_state": true,
+      "label": "Refunded",
+      "stage": "complete",
+      "outcome": "refunded"
+    },
+    {
+      "name": "Settled",
+      "is_start_state": false,
+      "is_end_state": true,
+      "label": "Settled",
+      "stage": "complete",
+      "outcome": "settled"
+    },
+    {
+      "name": "Declined",
+      "is_start_state": false,
+      "is_end_state": true,
+      "label": "Declined",
+      "stage": "complete",
+      "outcome": "declined"
+    },
+    {
+      "name": "Expired",
+      "is_start_state": false,
+      "is_end_state": true,
+      "label": "Authorization Expired",
+      "stage": "complete",
+      "outcome": "expired"
+    }
+  ],
+  "transitions": [
+    {
+      "from": ["Initiated"],
+      "targets": ["Authorized", "Declined"],
+      "udf": "authorize_payment",
+      "trigger": "manual",
+      "action": "authorize",
+      "allowedRoles": ["payment_service", "finance"]
+    },
+    {
+      "from": ["Initiated", "Charging"],
+      "targets": ["Charging", "Authorized", "Declined"],
+      "udf": "on_charge_event",
+      "trigger": "child-event",
+      "relation": "charge"
+    },
+    {
+      "from": ["Authorized"],
+      "targets": ["Captured"],
+      "udf": "capture_payment",
+      "trigger": "manual",
+      "action": "capture",
+      "allowedRoles": ["payment_service", "finance"]
+    },
+    {
+      "from": ["Authorized"],
+      "targets": ["Expired"],
+      "udf": "expire_authorization",
+      "trigger": "timer",
+      "after": "P7D"
+    },
+    {
+      "from": ["Captured"],
+      "targets": ["Settled"],
+      "udf": "settle_payment",
+      "trigger": "timer",
+      "after": "P2D"
+    },
+    {
+      "from": ["Captured"],
+      "targets": ["Refunded"],
+      "udf": "refund_payment",
+      "trigger": "manual",
+      "action": "refund",
+      "allowedRoles": ["finance", "support"]
+    }
+  ]
+}

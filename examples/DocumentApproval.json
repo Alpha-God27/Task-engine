@@ -1,0 +1,69 @@
+{
+  "name": "DocumentApproval",
+  "version": 1,
+  "relations": {},
+  "states": [
+    {
+      "name": "Draft",
+      "is_start_state": true,
+      "is_end_state": false,
+      "label": "Document Draft",
+      "stage": "authoring",
+      "form_id": "form-draft-001"
+    },
+    {
+      "name": "UnderReview",
+      "is_start_state": false,
+      "is_end_state": false,
+      "label": "Under Review",
+      "stage": "review"
+    },
+    {
+      "name": "Approved",
+      "is_start_state": false,
+      "is_end_state": true,
+      "label": "Approved",
+      "outcome": "approved"
+    },
+    {
+      "name": "Rejected",
+      "is_start_state": false,
+      "is_end_state": true,
+      "label": "Rejected",
+      "outcome": "rejected"
+    }
+  ],
+  "transitions": [
+    {
+      "from": ["Draft"],
+      "targets": ["UnderReview"],
+      "udf": "submit_for_review",
+      "trigger": "manual",
+      "action": "submit",
+      "allowedRoles": ["author", "contributor"]
+    },
+    {
+      "from": ["UnderReview"],
+      "targets": ["Approved"],
+      "udf": "evaluate_review_approval",
+      "trigger": "manual",
+      "action": "approve",
+      "allowedRoles": ["reviewer", "manager"]
+    },
+    {
+      "from": ["UnderReview"],
+      "targets": ["Rejected"],
+      "udf": "evaluate_review_rejection",
+      "trigger": "manual",
+      "action": "reject",
+      "allowedRoles": ["reviewer", "manager"]
+    },
+    {
+      "from": ["UnderReview"],
+      "targets": ["Rejected"],
+      "udf": "handle_review_timeout",
+      "trigger": "timer",
+      "after": "P7D"
+    }
+  ]
+}

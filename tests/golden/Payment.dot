@@ -1,0 +1,25 @@
+digraph "Payment" {
+    rankdir=LR;
+    node [shape=box, style="rounded,filled", fillcolor="#f4f4f5", fontname="Helvetica"];
+    edge [fontname="Helvetica", fontsize=10];
+    "Initiated" shape=circle fillcolor="#d1fae5";
+    "Authorized";
+    "Charging";
+    "Captured";
+    "Refunded" shape=doublecircle label="Refunded (refunded)";
+    "Settled" shape=doublecircle label="Settled (settled)";
+    "Declined" shape=doublecircle label="Declined (declined)";
+    "Expired" shape=doublecircle label="Expired (expired)";
+    "Initiated" -> "Authorized" [style=solid label="authorize [payment_service,finance]"];
+    "Initiated" -> "Declined" [style=solid label="authorize [payment_service,finance]"];
+    "Initiated" -> "Charging" [style=dotted label="charge / on_charge_event"];
+    "Initiated" -> "Authorized" [style=dotted label="charge / on_charge_event"];
+    "Initiated" -> "Declined" [style=dotted label="charge / on_charge_event"];
+    "Charging" -> "Charging" [style=dotted label="charge / on_charge_event"];
+    "Charging" -> "Authorized" [style=dotted label="charge / on_charge_event"];
+    "Charging" -> "Declined" [style=dotted label="charge / on_charge_event"];
+    "Authorized" -> "Captured" [style=solid label="capture [payment_service,finance]"];
+    "Authorized" -> "Expired" [style=dashed label="P7D / expire_authorization"];
+    "Captured" -> "Settled" [style=dashed label="P2D / settle_payment"];
+    "Captured" -> "Refunded" [style=solid label="refund [finance,support]"];
+}

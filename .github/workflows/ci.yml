@@ -1,0 +1,123 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: test (python ${{ matrix.python }}, ${{ matrix.database }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12"]
+        database: ["postgres"]
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: workflow
+          POSTGRES_PASSWORD: workflow
+          POSTGRES_DB: workflow_engine
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://workflow:workflow@localhost:5432/workflow_engine
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+
+      - name: Install (with the postgres extra)
+        run: |
+          uv venv --python ${{ matrix.python }}
+          uv pip install -e ".[postgres]" pytest ruff
+
+      - name: Lint (ruff F401/F841 — T-14)
+        run: uv run ruff check workflow_engine tests
+
+      - name: Validate every example definition (T-20)
+        run: |
+          set -e
+          for f in examples/*.json; do
+            uv run workflow-engine validate "$f"
+          done
+
+      - name: Schema is up to date
+        run: |
+          uv run workflow-engine migrate --dsn "$DATABASE_URL"
+          uv run workflow-engine check --dsn "$DATABASE_URL"
+
+      - name: Run the suite
+        # The packaging tests build a wheel and a venv, so they are excluded here
+        # and run once, explicitly, in their own step below. Running them inside
+        # this command would either double the wheel build or silently skip them.
+        run: uv run pytest -q --ignore=tests/test_packaging.py
+
+      - name: Packaging (builds a wheel, installs it in a fresh venv)
+        run: PACKAGING_TEST=1 uv run pytest -q tests/test_packaging.py
+
+  # TST-08: the concurrency and timer suites run REPEATEDLY, because their bugs
+  # are timing-dependent and a single green run proves almost nothing. This is a
+  # separate job so a flake here is visibly its own signal rather than a red
+  # "test" badge on a change that is actually fine.
+  flakiness:
+    name: flakiness soak (TST-08)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: workflow
+          POSTGRES_PASSWORD: workflow
+          POSTGRES_DB: workflow_engine
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://workflow:workflow@localhost:5432/workflow_engine
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+
+      - name: Install
+        run: |
+          uv venv --python 3.12
+          uv pip install -e ".[postgres]" pytest
+
+      - name: Migrate once
+        run: uv run workflow-engine migrate --dsn "$DATABASE_URL"
+
+      - name: Concurrency and timer suites, 50 runs
+        run: |
+          set -e
+          for i in $(seq 1 50); do
+            echo "::group::run $i of 50"
+            uv run pytest -q \
+              tests/test_run_segregation.py \
+              tests/test_parent_propagation.py \
+              tests/test_postgres_integration.py \
+              "tests/corner_cases/test_l5_transitions.py" \
+              "tests/corner_cases/test_l7_timers.py" \
+              "tests/corner_cases/test_l9_chaos.py"
+            echo "::endgroup::"
+          done

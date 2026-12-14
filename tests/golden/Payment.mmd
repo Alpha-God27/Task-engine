@@ -1,0 +1,26 @@
+stateDiagram-v2
+    state "Initiated" as Initiated
+    state "Authorized" as Authorized
+    state "Charging" as Charging
+    state "Captured" as Captured
+    state "Refunded [outcome: refunded]" as Refunded
+    state "Settled [outcome: settled]" as Settled
+    state "Declined [outcome: declined]" as Declined
+    state "Expired [outcome: expired]" as Expired
+    [*] --> Initiated
+    Refunded --> [*]
+    Settled --> [*]
+    Declined --> [*]
+    Expired --> [*]
+    Initiated --> Authorized : authorize [payment_service/finance]
+    Initiated --> Declined : authorize [payment_service/finance]
+    Initiated --> Charging : [child] charge / on_charge_event
+    Initiated --> Authorized : [child] charge / on_charge_event
+    Initiated --> Declined : [child] charge / on_charge_event
+    Charging --> Charging : [child] charge / on_charge_event
+    Charging --> Authorized : [child] charge / on_charge_event
+    Charging --> Declined : [child] charge / on_charge_event
+    Authorized --> Captured : capture [payment_service/finance]
+    Authorized --> Expired : [timer] P7D / expire_authorization
+    Captured --> Settled : [timer] P2D / settle_payment
+    Captured --> Refunded : refund [finance/support]

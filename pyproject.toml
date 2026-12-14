@@ -1,0 +1,104 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "workflow-engine"
+version = "0.3.0"
+description = "A workflow engine: validated JSON definitions, UDF-driven transitions, parent/child workflows and durable timers."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+keywords = ["workflow", "state-machine", "udf", "orchestration"]
+classifiers = [
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Typing :: Typed",
+]
+# The core package is dependency-light and needs no database driver: it can
+# validate definitions and run against in-memory stores with nothing installed.
+dependencies = [
+    "jsonschema>=4.26.0",
+    "pydantic>=2.14.3",
+]
+
+[project.optional-dependencies]
+# Everything the PostgreSQL adapters and the CLI's `migrate` need.
+postgres = [
+    "psycopg[binary]>=3.3.9",
+    "alembic>=1.20.1",
+    "sqlalchemy>=2.0",
+]
+# SVG/PNG rendering for VIZ-03 is optional: the core never imports graphviz.
+viz = ["graphviz>=0.20"]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.6",
+    "psycopg[binary]>=3.3.9",
+    "alembic>=1.20.1",
+    "sqlalchemy>=2.0",
+]
+
+[project.scripts]
+workflow-engine = "workflow_engine.cli:main"
+
+[project.urls]
+Documentation = "https://github.com/example/workflow-engine#readme"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.6",
+    "psycopg[binary]>=3.3.9",
+    "alembic>=1.20.1",
+    "sqlalchemy>=2.0",
+]
+
+[tool.hatch.build.targets.wheel]
+# ONE package. The six generic top-level names (db, schema, udf, ...) used to be
+# installed into site-packages, which collides with any host application that has
+# a module of the same name. They now live under workflow_engine, along with the
+# migrations, the JSON Schema and grants.sql — hatchling includes everything under
+# the package directory, so package data needs no force-include.
+packages = ["workflow_engine"]
+
+[tool.hatch.build.targets.wheel.include]
+# Kept explicit so a future exclude cannot silently drop runtime data.
+"workflow_engine/migrations/**" = "workflow_engine/migrations"
+
+[tool.hatch.build.targets.sdist]
+# A source distribution is for contributors: keep the example definitions, the
+# tests and the .env template, which a wheel does not need.
+include = [
+    "workflow_engine",
+    "tests",
+    "examples",
+    "docs",
+    "README.md",
+    "pyproject.toml",
+    ".env.example",
+    "CHANGELOG.md",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# T-14: dead imports and assigned-but-unused names are the cheap, unambiguous
+# categories. A full style ruleset is a separate decision.
+select = ["F401", "F841"]
+
+[tool.ruff.lint.per-file-ignores]
+# A package __init__ re-exports its public surface on purpose.
+"__init__.py" = ["F401"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = [
+    "ignore:.*iscoroutinefunction.*:DeprecationWarning",
+]
+markers = [
+    "postgres: needs a real PostgreSQL server (skipped without DATABASE_URL)",
+]

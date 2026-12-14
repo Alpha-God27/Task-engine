@@ -1,0 +1,10 @@
+digraph "Payment_hierarchy" {
+    rankdir=LR;
+    node [fontname="Helvetica"];
+    edge [fontname="Helvetica", fontsize=10, style=dashed];
+    "Payment" [label="Payment\nv1 · root", shape=ellipse, style="filled", fillcolor="#d1fae5", color="#065f46", penwidth=2];
+    "PaymentCharge" [label="PaymentCharge\nv1 · middle", shape=trapezium, style="filled", fillcolor="#fef3c7", color="#92400e", penwidth=2];
+    "ChargeAttempt" [label="ChargeAttempt\nv1 · leaf", shape=invtrapezium, style="filled,dashed", fillcolor="#f4f4f5", color="#52525b"];
+    "Payment" -> "PaymentCharge" [label="charge 1..N"];
+    "PaymentCharge" -> "ChargeAttempt" [label="attempt 1..N"];
+}

@@ -1,0 +1,15 @@
+digraph "Application" {
+    rankdir=LR;
+    node [shape=box, style="rounded,filled", fillcolor="#f4f4f5", fontname="Helvetica"];
+    edge [fontname="Helvetica", fontsize=10];
+    "Screening" shape=circle fillcolor="#d1fae5";
+    "Interviewing";
+    "Hired" shape=doublecircle label="Hired (hired)";
+    "Rejected" shape=doublecircle label="Rejected (rejected)";
+    "Screening" -> "Interviewing" [style=solid label="pass_screening [recruiter]"];
+    "Screening" -> "Rejected" [style=solid label="reject_screening [recruiter]"];
+    "Screening" -> "Rejected" [style=dashed label="P14D / expire_screening"];
+    "Interviewing" -> "Hired" [style=dotted label="interview / evaluate_interview_results"];
+    "Interviewing" -> "Rejected" [style=dotted label="interview / evaluate_interview_results"];
+    "Interviewing" -> "Rejected" [style=dashed label="P30D / expire_interview"];
+}

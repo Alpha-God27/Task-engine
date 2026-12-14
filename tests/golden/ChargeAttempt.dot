@@ -1,0 +1,10 @@
+digraph "ChargeAttempt" {
+    rankdir=LR;
+    node [shape=box, style="rounded,filled", fillcolor="#f4f4f5", fontname="Helvetica"];
+    edge [fontname="Helvetica", fontsize=10];
+    "Queued" shape=circle fillcolor="#d1fae5";
+    "Approved" shape=doublecircle label="Approved (approved)";
+    "Declined" shape=doublecircle label="Declined (declined)";
+    "Queued" -> "Approved" [style=solid label="authorize [payment_service]"];
+    "Queued" -> "Declined" [style=solid label="authorize [payment_service]"];
+}

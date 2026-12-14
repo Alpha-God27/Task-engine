@@ -1,0 +1,12 @@
+flowchart LR
+    w1 -.->|"application 1..N"| w2
+    w2 -.->|"interview 1..N"| w3
+    w1(["Requisition<br/><small>root · v1</small>"])
+    w2[/"Application<br/><small>middle · v1</small>"\]
+    w3[\"InterviewRound<br/><small>leaf · v1</small>"/]
+    classDef root fill:#d1fae5,stroke:#065f46,stroke-width:2px,color:#064e3b
+    classDef middle fill:#fef3c7,stroke:#92400e,stroke-width:2px,color:#78350f
+    classDef leaf fill:#f4f4f5,stroke:#52525b,stroke-width:1px,stroke-dasharray:4,color:#3f3f46
+    class w1 root
+    class w2 middle
+    class w3 leaf

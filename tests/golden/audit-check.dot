@@ -1,0 +1,10 @@
+digraph "AuditCheck" {
+    rankdir=LR;
+    node [shape=box, style="rounded,filled", fillcolor="#f4f4f5", fontname="Helvetica"];
+    edge [fontname="Helvetica", fontsize=10];
+    "PendingAudit" shape=circle fillcolor="#d1fae5";
+    "AuditPassed" shape=doublecircle label="AuditPassed (passed)";
+    "AuditFailed" shape=doublecircle label="AuditFailed (failed)";
+    "PendingAudit" -> "AuditPassed" [style=solid label="complete [auditor,compliance_officer]"];
+    "PendingAudit" -> "AuditFailed" [style=solid label="complete [auditor,compliance_officer]"];
+}

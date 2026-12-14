@@ -1,0 +1,14 @@
+stateDiagram-v2
+    state "Screening" as Screening
+    state "Interviewing" as Interviewing
+    state "Hired [outcome: hired]" as Hired
+    state "Rejected [outcome: rejected]" as Rejected
+    [*] --> Screening
+    Hired --> [*]
+    Rejected --> [*]
+    Screening --> Interviewing : pass_screening [recruiter]
+    Screening --> Rejected : reject_screening [recruiter]
+    Screening --> Rejected : [timer] P14D / expire_screening
+    Interviewing --> Hired : [child] interview / evaluate_interview_results
+    Interviewing --> Rejected : [child] interview / evaluate_interview_results
+    Interviewing --> Rejected : [timer] P30D / expire_interview

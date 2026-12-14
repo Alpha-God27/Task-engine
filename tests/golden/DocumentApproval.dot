@@ -1,0 +1,13 @@
+digraph "DocumentApproval" {
+    rankdir=LR;
+    node [shape=box, style="rounded,filled", fillcolor="#f4f4f5", fontname="Helvetica"];
+    edge [fontname="Helvetica", fontsize=10];
+    "Draft" shape=circle fillcolor="#d1fae5";
+    "UnderReview";
+    "Approved" shape=doublecircle label="Approved (approved)";
+    "Rejected" shape=doublecircle label="Rejected (rejected)";
+    "Draft" -> "UnderReview" [style=solid label="submit [author,contributor]"];
+    "UnderReview" -> "Approved" [style=solid label="approve [reviewer,manager]"];
+    "UnderReview" -> "Rejected" [style=solid label="reject [reviewer,manager]"];
+    "UnderReview" -> "Rejected" [style=dashed label="P7D / handle_review_timeout"];
+}

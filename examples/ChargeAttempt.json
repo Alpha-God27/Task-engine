@@ -1,0 +1,40 @@
+{
+  "name": "ChargeAttempt",
+  "version": 1,
+  "relations": {},
+  "states": [
+    {
+      "name": "Queued",
+      "is_start_state": true,
+      "is_end_state": false,
+      "label": "Attempt Queued",
+      "stage": "queued"
+    },
+    {
+      "name": "Approved",
+      "is_start_state": false,
+      "is_end_state": true,
+      "label": "Approved by Issuer",
+      "stage": "complete",
+      "outcome": "approved"
+    },
+    {
+      "name": "Declined",
+      "is_start_state": false,
+      "is_end_state": true,
+      "label": "Declined by Issuer",
+      "stage": "complete",
+      "outcome": "declined"
+    }
+  ],
+  "transitions": [
+    {
+      "from": ["Queued"],
+      "targets": ["Approved", "Declined"],
+      "udf": "authorize_charge_attempt",
+      "trigger": "manual",
+      "action": "authorize",
+      "allowedRoles": ["payment_service"]
+    }
+  ]
+}
